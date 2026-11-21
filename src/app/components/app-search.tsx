@@ -22,6 +22,7 @@ import NoSearchResultsScreen from "./screens/no-search-results";
 import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { GetListsForChipsDocument, GetTodosDocument } from "../gql.gen";
 import { useQuery } from "@apollo/client/react";
+import { NetworkStatus } from "@apollo/client";
 
 type ContentProps = {
   handleClose: () => void;
@@ -70,13 +71,15 @@ const CommandList: React.FC<{ handleClose: () => void }> = ({
 }) => {
   const navigate = useNavigate();
 
-  const { data: { lists = [] } = {}, loading: listsLoading } = useQuery(
-    GetListsForChipsDocument,
-  );
-  const { data: { todos = [] } = {}, loading: todosLoading } =
+  const { data: { lists = [] } = {}, networkStatus: listsNetworkStatus } =
+    useQuery(GetListsForChipsDocument);
+  const { data: { todos = [] } = {}, networkStatus: todosNetworkStatus } =
     useQuery(GetTodosDocument);
 
-  if (listsLoading || todosLoading) {
+  if (
+    listsNetworkStatus === NetworkStatus.loading ||
+    todosNetworkStatus === NetworkStatus.loading
+  ) {
     return <LoadingScreen />;
   }
 

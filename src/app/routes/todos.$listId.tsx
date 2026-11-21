@@ -10,6 +10,7 @@ import { GetListDocument } from "@/app/gql.gen";
 import NotFoundScreen from "@/app/components/screens/not-found";
 import { useQuery } from "@apollo/client/react";
 import LoadingScreen from "../components/screens/loading";
+import { NetworkStatus } from "@apollo/client";
 
 export const Route = createFileRoute("/todos/$listId")({
   component: RouteComponent,
@@ -21,13 +22,13 @@ export const Route = createFileRoute("/todos/$listId")({
 
 function RouteComponent() {
   const { listId } = Route.useParams();
-  const { data: { list } = {}, loading } = useQuery(GetListDocument, {
+  const { data: { list } = {}, networkStatus } = useQuery(GetListDocument, {
     variables: { listId },
   });
 
   useDocumentTitle(list?.name ?? "Todos");
 
-  if (loading) return <LoadingScreen />;
+  if (networkStatus === NetworkStatus.loading) return <LoadingScreen />;
   if (!list) return <NotFoundScreen />;
   if (list.isPending) return <PendingListScreen list={list} />;
 
