@@ -1,6 +1,12 @@
 import useIsLinkActive from "@/app/hooks/use-is-link-active";
-import { Badge, IconButton, Kbd, Tooltip } from "@radix-ui/themes";
-import { Link, linkOptions } from "@tanstack/react-router";
+import {
+  Badge,
+  IconButton,
+  Kbd,
+  Tooltip,
+  type BadgeProps,
+} from "@radix-ui/themes";
+import { Link, linkOptions, useParams } from "@tanstack/react-router";
 import { ListPlusIcon } from "lucide-react";
 import React from "react";
 import ListReorder from "./list-reorder";
@@ -21,19 +27,18 @@ const ListChip: React.FC<{ list: ShallowListFragment }> = ({ list }) => {
 
   const isActive = useIsLinkActive(link);
 
-  const getColor = () => {
-    if (!list.show) return "red";
+  const getColor = (): BadgeProps["color"] => {
     if (list.isPending) return "gray";
     return ACCENT_COLOR;
   };
 
+  const getVariant = (): BadgeProps["variant"] => {
+    if (isActive) return "solid";
+    return "soft";
+  };
+
   return (
-    <Badge
-      color={getColor()}
-      variant={isActive ? "solid" : "soft"}
-      size="3"
-      asChild
-    >
+    <Badge color={getColor()} variant={getVariant()} size="3" asChild>
       <Link {...link}>
         <span>{list.name}</span>
         {!list.isPending && (
@@ -45,6 +50,7 @@ const ListChip: React.FC<{ list: ShallowListFragment }> = ({ list }) => {
 };
 
 const ListChips: React.FC = () => {
+  const currentListId = useParams({ strict: false, select: (s) => s.listId });
   const handleCreateList = useCreateList();
   const { data: { lists = [] } = {} } = useSuspenseQuery(
     GetListsForChipsDocument,
@@ -57,7 +63,7 @@ const ListChips: React.FC = () => {
   return (
     <div className="flex flex-wrap gap-2">
       {lists
-        .filter(({ show }) => show)
+        .filter(({ show, id }) => show || id === currentListId)
         .map((list) => (
           <ListChip key={list.id} list={list} />
         ))}

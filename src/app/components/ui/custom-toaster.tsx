@@ -15,7 +15,8 @@ const CustomToaster: React.FC = () => {
         <Toaster
           theme={appearance}
           toastOptions={{
-            className: "bg-panel-solid border border-gray-6 rounded-4",
+            className:
+              "bg-panel-translucent backdrop-blur-md border border-gray-6 rounded-4",
           }}
           position={isMobile ? "top-center" : "bottom-center"}
           icons={{
