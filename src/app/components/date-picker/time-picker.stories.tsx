@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { useState } from "react";
 import { fn } from "storybook/test";
 import TimePicker from "./time-picker";
-import { startOfToday } from "date-fns";
 
 const meta = {
   title: "Components/TimePicker",
@@ -25,7 +24,8 @@ const meta = {
           }}
         />
         <time className="text-sm text-gray-500">
-          Selected time: {selectedTime.toLocaleTimeString()}
+          Selected time: {selectedTime.toLocaleDateString()}{" "}
+          {selectedTime.toLocaleTimeString()}
         </time>
       </div>
     );

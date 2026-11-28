@@ -16,7 +16,7 @@ const meta = {
     const [selectedDate, setSelectedDate] = useState<Date>(args.selectedDate);
 
     return (
-      <div className="max-w-xs">
+      <div className="grid max-w-xs gap-6">
         <DatePicker
           selectedDate={selectedDate}
           setSelectedDate={(date) => {
@@ -24,6 +24,10 @@ const meta = {
             args.setSelectedDate(date);
           }}
         />
+        <time className="text-sm text-gray-500">
+          Selected date: {selectedDate.toLocaleDateString()}{" "}
+          {selectedDate.toLocaleTimeString()}
+        </time>
       </div>
     );
   },
