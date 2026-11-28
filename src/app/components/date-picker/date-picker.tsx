@@ -6,17 +6,16 @@ import {
   format,
   getDay,
   isEqual,
-  isSameDay,
   isSameMonth,
   isToday,
   parse,
-  parseISO,
   startOfToday,
+  startOfWeek,
 } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { cn } from "@/app/lib/utils";
-import { Heading, IconButton, Text } from "@radix-ui/themes";
-import { daysInWeek } from "date-fns/constants";
+import { Heading, IconButton, Text, type ButtonProps } from "@radix-ui/themes";
+import { ACCENT_COLOR } from "@/lib/constants";
 
 type Props = {
   selectedDate: Date | null;
@@ -32,6 +31,45 @@ const colStartClasses = [
   "col-start-6",
   "col-start-7",
 ];
+
+const DayButton: React.FC<{
+  day: Date;
+  selectedDay: Date;
+  firstDayCurrentMonth: Date;
+  onClick: (day: Date) => void;
+}> = ({ day, selectedDay, firstDayCurrentMonth, onClick }) => {
+  const isSelected = isEqual(day, selectedDay);
+  const isCurrentMonth = isSameMonth(day, firstDayCurrentMonth);
+  const isTodayDate = isToday(day);
+
+  const getVariant = (): ButtonProps["variant"] => {
+    if (isSelected) return "solid";
+    return "ghost";
+  };
+
+  const getColor = (): ButtonProps["color"] => {
+    if (isTodayDate) return "red";
+    if (isSelected) return ACCENT_COLOR;
+    return "gray";
+  };
+
+  return (
+    <IconButton
+      variant={getVariant()}
+      color={getColor()}
+      size="2"
+      type="button"
+      radius="full"
+      aria-pressed={isSelected}
+      aria-label={format(day, "do MMMM yyyy")}
+      data-testid={`day-${format(day, "yyyy-MM-dd")}`}
+      className="mx-auto my-0 size-8 p-0"
+      onClick={() => onClick(day)}
+    >
+      <time dateTime={format(day, "yyyy-MM-dd")}>{format(day, "d")}</time>
+    </IconButton>
+  );
+};
 
 const DatePicker: React.FC<Props> = ({}) => {
   const today = startOfToday();
@@ -61,7 +99,7 @@ const DatePicker: React.FC<Props> = ({}) => {
           {format(firstDayCurrentMonth, "MMMM yyyy")}
         </Heading>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <IconButton
             variant="ghost"
             color="gray"
@@ -86,64 +124,24 @@ const DatePicker: React.FC<Props> = ({}) => {
       </header>
 
       <div className="grid grid-cols-7 text-center">
-        {}
-        <Text color="gray" size="1">
-          S
-        </Text>
-        <Text color="gray" size="1">
-          M
-        </Text>
-        <Text color="gray" size="1">
-          T
-        </Text>
-        <Text color="gray" size="1">
-          W
-        </Text>
-        <Text color="gray" size="1">
-          T
-        </Text>
-        <Text color="gray" size="1">
-          F
-        </Text>
-        <Text color="gray" size="1">
-          S
-        </Text>
+        {Array.from({ length: 7 })
+          .map((_, i) => add(startOfWeek(today), { days: i }))
+          .map((day) => (
+            <Text key={day.toString()} color="gray" size="1">
+              {format(day, "EEEEE")}
+            </Text>
+          ))}
       </div>
-      <div className="mt-2 grid grid-cols-7 text-sm">
-        {days.map((day, dayIdx) => (
-          <div
+
+      <div className="grid grid-cols-7 gap-y-4">
+        {days.map((day) => (
+          <DayButton
             key={day.toString()}
-            className={cn(
-              dayIdx === 0 && colStartClasses[getDay(day)],
-              "py-1.5",
-            )}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedDay(day)}
-              className={cn(
-                isEqual(day, selectedDay) && "text-white",
-                !isEqual(day, selectedDay) && isToday(day) && "text-red-500",
-                !isEqual(day, selectedDay) &&
-                  !isToday(day) &&
-                  isSameMonth(day, firstDayCurrentMonth) &&
-                  "text-gray-900",
-                !isEqual(day, selectedDay) &&
-                  !isToday(day) &&
-                  !isSameMonth(day, firstDayCurrentMonth) &&
-                  "text-gray-400",
-                isEqual(day, selectedDay) && isToday(day) && "bg-red-500",
-                isEqual(day, selectedDay) && !isToday(day) && "bg-gray-900",
-                !isEqual(day, selectedDay) && "hover:bg-gray-200",
-                (isEqual(day, selectedDay) || isToday(day)) && "font-semibold",
-                "mx-auto flex h-8 w-8 items-center justify-center rounded-full",
-              )}
-            >
-              <time dateTime={format(day, "yyyy-MM-dd")}>
-                {format(day, "d")}
-              </time>
-            </button>
-          </div>
+            day={day}
+            selectedDay={selectedDay}
+            firstDayCurrentMonth={firstDayCurrentMonth}
+            onClick={(day) => setSelectedDay(day)}
+          />
         ))}
       </div>
     </div>
