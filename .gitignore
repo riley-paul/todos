@@ -188,3 +188,6 @@ test.db
 
 data-export.json
 ios/todos/TodosAPI/.build/
+
+*storybook.log
+storybook-static

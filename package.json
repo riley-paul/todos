@@ -16,7 +16,9 @@
     "gql-typegen": "graphql-codegen",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@apollo/client": "^4.3.6",
@@ -50,6 +52,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "date-fns": "^4.4.0",
     "dotenv": "^18.0.9",
     "drizzle-orm": "1.0.0-rc.5-ab785fc",
     "drizzle-zod": "1.0.0-beta.9-e89174b",
@@ -82,6 +85,9 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "^4.23.15",
     "vitest": "^5.1.0",
-    "wrangler": "^4.156.2"
+    "wrangler": "^4.156.2",
+    "storybook": "^10.6.9",
+    "@storybook/tanstack-react": "^10.6.9",
+    "@tanstack/react-query": "latest"
   }
 }
