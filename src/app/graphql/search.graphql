@@ -1,0 +1,8 @@
+query GetListsAndTodos {
+  lists {
+    ...ShallowList
+  }
+  todos {
+    ...Todo
+  }
+}

@@ -20,9 +20,8 @@ import ListRow from "./list/list-row";
 import TodoRow from "./todo/todo-row";
 import NoSearchResultsScreen from "./screens/no-search-results";
 import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
-import { GetListsForChipsDocument, GetTodosDocument } from "../gql.gen";
+import { GetListsAndTodosDocument } from "../gql.gen";
 import { useQuery } from "@apollo/client/react";
-import { NetworkStatus } from "@apollo/client";
 
 type ContentProps = {
   handleClose: () => void;
@@ -71,15 +70,10 @@ const CommandList: React.FC<{ handleClose: () => void }> = ({
 }) => {
   const navigate = useNavigate();
 
-  const { data: { lists = [] } = {}, networkStatus: listsNetworkStatus } =
-    useQuery(GetListsForChipsDocument);
-  const { data: { todos = [] } = {}, networkStatus: todosNetworkStatus } =
-    useQuery(GetTodosDocument);
+  const { data, loading } = useQuery(GetListsAndTodosDocument);
+  const { lists = [], todos = [] } = data ?? {};
 
-  if (
-    listsNetworkStatus === NetworkStatus.loading ||
-    todosNetworkStatus === NetworkStatus.loading
-  ) {
+  if (loading && !data) {
     return <LoadingScreen />;
   }
 
