@@ -77,17 +77,21 @@
     "@graphql-codegen/typed-document-node": "^7.2.0",
     "@graphql-codegen/typescript-operations": "^6.2.0",
     "@parcel/watcher": "^2.6.0",
+    "@storybook/tanstack-react": "^10.6.9",
+    "@tanstack/react-query": "latest",
     "@tanstack/router-devtools": "^1.167.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^26.6.6",
     "drizzle-kit": "1.0.0-rc.5-ab785fc",
+    "jsdom": "^31.0.1",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "storybook": "^10.6.9",
     "tsx": "^4.23.15",
     "vitest": "^5.1.0",
-    "wrangler": "^4.156.2",
-    "storybook": "^10.6.9",
-    "@storybook/tanstack-react": "^10.6.9",
-    "@tanstack/react-query": "latest"
+    "wrangler": "^4.156.2"
   }
 }
