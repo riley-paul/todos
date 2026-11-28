@@ -8,8 +8,11 @@ import {
   endOfWeek,
   endOfYear,
   format,
+  getDate,
   getDay,
-  isEqual,
+  getMonth,
+  getYear,
+  isSameDay,
   isSameMonth,
   isToday,
   parse,
@@ -50,7 +53,7 @@ const DayButton: React.FC<{
   firstDayCurrentMonth: Date;
   onClick: (day: Date) => void;
 }> = ({ day, selectedDay, firstDayCurrentMonth, onClick }) => {
-  const isSelected = !!selectedDay && isEqual(day, selectedDay);
+  const isSelected = !!selectedDay && isSameDay(day, selectedDay);
   const isCurrentMonth = isSameMonth(day, firstDayCurrentMonth);
   const isTodayDate = isToday(day);
 
@@ -100,26 +103,40 @@ const MonthYearSelect: React.FC<{
   return (
     <div className="flex items-center gap-3">
       <Select.Root value={currentMonth} onValueChange={setCurrentMonth}>
-        <Select.Trigger variant="ghost" />
+        <Select.Trigger
+          variant="ghost"
+          data-testid="date-picker-month-trigger"
+        />
         <Select.Content>
           {eachMonthOfInterval({
             start: startOfYear(today),
             end: endOfYear(today),
           }).map((month) => (
-            <Select.Item key={month.toString()} value={format(month, "MMM")}>
+            <Select.Item
+              key={month.toString()}
+              value={format(month, "MMM")}
+              data-testid={`date-picker-month-option-${format(month, "MMM")}`}
+            >
               {format(month, "MMMM")}
             </Select.Item>
           ))}
         </Select.Content>
       </Select.Root>
       <Select.Root value={currentYear} onValueChange={setCurrentYear}>
-        <Select.Trigger variant="ghost" />
+        <Select.Trigger
+          variant="ghost"
+          data-testid="date-picker-year-trigger"
+        />
         <Select.Content>
           {eachYearOfInterval({
             start: add(startOfYear(today), { years: -30 }),
             end: add(endOfYear(today), { years: 30 }),
           }).map((year) => (
-            <Select.Item key={year.toString()} value={format(year, "yyyy")}>
+            <Select.Item
+              key={year.toString()}
+              value={format(year, "yyyy")}
+              data-testid={`date-picker-year-option-${format(year, "yyyy")}`}
+            >
               {format(year, "yyyy")}
             </Select.Item>
           ))}
@@ -155,6 +172,13 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
     setCurrentMonth(format(firstDayNextMonth, CURRENT_MONTH_FORMAT));
   }
 
+  // Only change the calendar date so the time of day is preserved.
+  function selectDay(day: Date) {
+    const newDate = new Date(selectedDate);
+    newDate.setFullYear(getYear(day), getMonth(day), getDate(day));
+    setSelectedDate(newDate);
+  }
+
   return (
     <div className="grid gap-6">
       <header className="flex items-center justify-between px-4">
@@ -164,6 +188,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
           size="2"
           type="button"
           onClick={previousMonth}
+          data-testid="date-picker-previous-month"
         >
           <span className="sr-only">Previous month</span>
           <ChevronLeftIcon className="size-5" aria-hidden="true" />
@@ -202,6 +227,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
           size="2"
           type="button"
           onClick={nextMonth}
+          data-testid="date-picker-next-month"
         >
           <span className="sr-only">Next month</span>
           <ChevronRightIcon className="size-5" aria-hidden="true" />
@@ -231,7 +257,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
               day={day}
               selectedDay={selectedDate}
               firstDayCurrentMonth={firstDayCurrentMonth}
-              onClick={(day) => setSelectedDate(day)}
+              onClick={selectDay}
             />
           ))}
         </section>
