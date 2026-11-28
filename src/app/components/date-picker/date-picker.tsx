@@ -20,7 +20,6 @@ import {
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import {
-  Button,
   IconButton,
   Select,
   Separator,
@@ -30,8 +29,8 @@ import {
 import { ACCENT_COLOR } from "@/lib/constants";
 
 type Props = {
-  selectedDate: Date | null;
-  setSelectedDate: (date: Date | null) => void;
+  selectedDate: Date;
+  setSelectedDate: (date: Date) => void;
 };
 
 const CURRENT_MONTH_FORMAT = "MMM-yyyy";
@@ -157,7 +156,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
   }
 
   return (
-    <div className="grid max-w-xs gap-6">
+    <div className="grid gap-6">
       <header className="flex items-center justify-between px-4">
         <IconButton
           variant="ghost"
@@ -237,7 +236,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
           ))}
         </section>
 
-        <section className="flex justify-end px-4">
+        {/*<section className="flex justify-end px-4">
           <Button
             size="1"
             radius="full"
@@ -249,7 +248,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
           >
             Today
           </Button>
-        </section>
+        </section>*/}
       </article>
     </div>
   );
