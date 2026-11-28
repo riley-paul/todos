@@ -14,7 +14,13 @@ import {
 } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { cn } from "@/app/lib/utils";
-import { Heading, IconButton, Text, type ButtonProps } from "@radix-ui/themes";
+import {
+  Heading,
+  IconButton,
+  Separator,
+  Text,
+  type ButtonProps,
+} from "@radix-ui/themes";
 import { ACCENT_COLOR } from "@/lib/constants";
 
 type Props = {
@@ -53,17 +59,24 @@ const DayButton: React.FC<{
     return "gray";
   };
 
+  const className = cn(
+    "mx-auto my-0 size-8 p-0",
+    !isCurrentMonth && "opacity-50",
+    colStartClasses[getDay(day)],
+  );
+
   return (
     <IconButton
       variant={getVariant()}
       color={getColor()}
+      highContrast={!isSelected && !isTodayDate}
       size="2"
       type="button"
       radius="full"
       aria-pressed={isSelected}
       aria-label={format(day, "do MMMM yyyy")}
       data-testid={`day-${format(day, "yyyy-MM-dd")}`}
-      className="mx-auto my-0 size-8 p-0"
+      className={className}
       onClick={() => onClick(day)}
     >
       <time dateTime={format(day, "yyyy-MM-dd")}>{format(day, "d")}</time>
@@ -93,57 +106,62 @@ const DatePicker: React.FC<Props> = ({}) => {
   }
 
   return (
-    <div className="grid max-w-xs gap-10">
-      <header className="flex items-center justify-between">
+    <div className="grid max-w-xs gap-6">
+      <header className="flex items-center justify-between px-4">
+        <IconButton
+          variant="ghost"
+          color="gray"
+          size="2"
+          type="button"
+          onClick={previousMonth}
+        >
+          <span className="sr-only">Previous month</span>
+          <ChevronLeftIcon className="size-5" aria-hidden="true" />
+        </IconButton>
+
         <Heading as="h2" size="4" weight="bold">
           {format(firstDayCurrentMonth, "MMMM yyyy")}
         </Heading>
 
-        <div className="flex items-center gap-4">
-          <IconButton
-            variant="ghost"
-            color="gray"
-            size="2"
-            type="button"
-            onClick={previousMonth}
-          >
-            <span className="sr-only">Previous month</span>
-            <ChevronLeftIcon className="size-5" aria-hidden="true" />
-          </IconButton>
-          <IconButton
-            variant="ghost"
-            color="gray"
-            size="2"
-            type="button"
-            onClick={nextMonth}
-          >
-            <span className="sr-only">Next month</span>
-            <ChevronRightIcon className="size-5" aria-hidden="true" />
-          </IconButton>
-        </div>
+        <IconButton
+          variant="ghost"
+          color="gray"
+          size="2"
+          type="button"
+          onClick={nextMonth}
+        >
+          <span className="sr-only">Next month</span>
+          <ChevronRightIcon className="size-5" aria-hidden="true" />
+        </IconButton>
       </header>
 
-      <div className="grid grid-cols-7 text-center">
-        {Array.from({ length: 7 })
-          .map((_, i) => add(startOfWeek(today), { days: i }))
-          .map((day) => (
-            <Text key={day.toString()} color="gray" size="1">
-              {format(day, "EEEEE")}
-            </Text>
-          ))}
+      <div className="px-2">
+        <Separator size="4" />
       </div>
 
-      <div className="grid grid-cols-7 gap-y-4">
-        {days.map((day) => (
-          <DayButton
-            key={day.toString()}
-            day={day}
-            selectedDay={selectedDay}
-            firstDayCurrentMonth={firstDayCurrentMonth}
-            onClick={(day) => setSelectedDay(day)}
-          />
-        ))}
-      </div>
+      <article className="grid gap-5">
+        <section className="grid grid-cols-7 text-center">
+          {Array.from({ length: 7 })
+            .map((_, i) => add(startOfWeek(today), { days: i }))
+            .map((day) => (
+              <Text key={day.toString()} color="gray" size="1">
+                {format(day, "EEE")}
+              </Text>
+            ))}
+        </section>
+
+        <section className="grid grid-cols-7 gap-y-4">
+          {days.map((day) => (
+            <DayButton
+              key={day.toString()}
+              day={day}
+              selectedDay={selectedDay}
+              firstDayCurrentMonth={firstDayCurrentMonth}
+              onClick={(day) => setSelectedDay(day)}
+            />
+          ))}
+        </section>
+      </article>
     </div>
   );
 };
