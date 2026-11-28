@@ -11,7 +11,7 @@ import { ListPlusIcon } from "lucide-react";
 import React from "react";
 import ListReorder from "./list-reorder";
 import { ACCENT_COLOR } from "@/lib/constants";
-import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
+import { useFormatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import {
   GetListsForChipsDocument,
   type ShallowListFragment,
@@ -51,6 +51,7 @@ const ListChip: React.FC<{ list: ShallowListFragment }> = ({ list }) => {
 
 const ListChips: React.FC = () => {
   const currentListId = useParams({ strict: false, select: (s) => s.listId });
+  const formatForDisplay = useFormatForDisplay();
   const handleCreateList = useCreateList();
   const { data: { lists = [] } = {} } = useSuspenseQuery(
     GetListsForChipsDocument,

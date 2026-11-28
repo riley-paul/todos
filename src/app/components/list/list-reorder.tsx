@@ -39,7 +39,7 @@ import ResponsiveDialogContent from "../ui/responsive-dialog-content";
 import { Link } from "@tanstack/react-router";
 import { LIST_SEPARATOR_ID } from "@/lib/constants";
 import ListRow from "./list-row";
-import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
+import { useFormatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import {
   GetListsForChipsDocument,
   UpdateListSortShowDocument,
@@ -250,6 +250,7 @@ type ListReorderProps = {
 
 const ListReorder: React.FC<ListReorderProps> = ({ lists }) => {
   const [open, setOpen] = React.useState(false);
+  const formatForDisplay = useFormatForDisplay();
 
   useHotkey("R", () => setOpen(true), { ignoreInputs: true });
 

@@ -19,7 +19,7 @@ import LoadingScreen from "./screens/loading";
 import ListRow from "./list/list-row";
 import TodoRow from "./todo/todo-row";
 import NoSearchResultsScreen from "./screens/no-search-results";
-import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
+import { useFormatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { GetListsAndTodosDocument } from "../gql.gen";
 import { useQuery } from "@apollo/client/react";
 
@@ -152,6 +152,7 @@ const SearchContent: React.FC<ContentProps> = ({ handleClose }) => {
 
 const AppSearch: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const formatForDisplay = useFormatForDisplay();
 
   useHotkey("Mod+K", () => setIsOpen(true));
 
