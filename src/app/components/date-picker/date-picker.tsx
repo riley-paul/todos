@@ -3,6 +3,7 @@ import {
   add,
   eachDayOfInterval,
   endOfMonth,
+  endOfWeek,
   format,
   getDay,
   isEqual,
@@ -61,7 +62,7 @@ const DayButton: React.FC<{
 
   const className = cn(
     "mx-auto my-0 size-8 p-0",
-    !isCurrentMonth && "opacity-50",
+    !isCurrentMonth && !isSelected && "opacity-50",
     colStartClasses[getDay(day)],
   );
 
@@ -91,8 +92,8 @@ const DatePicker: React.FC<Props> = ({}) => {
   const firstDayCurrentMonth = parse(currentMonth, "MMM-yyyy", new Date());
 
   const days = eachDayOfInterval({
-    start: firstDayCurrentMonth,
-    end: endOfMonth(firstDayCurrentMonth),
+    start: startOfWeek(firstDayCurrentMonth),
+    end: endOfWeek(endOfMonth(firstDayCurrentMonth)),
   });
 
   function previousMonth() {
@@ -119,7 +120,7 @@ const DatePicker: React.FC<Props> = ({}) => {
           <ChevronLeftIcon className="size-5" aria-hidden="true" />
         </IconButton>
 
-        <Heading as="h2" size="4" weight="bold">
+        <Heading as="h2" size="3" weight="bold">
           {format(firstDayCurrentMonth, "MMMM yyyy")}
         </Heading>
 
@@ -141,13 +142,14 @@ const DatePicker: React.FC<Props> = ({}) => {
 
       <article className="grid gap-5">
         <section className="grid grid-cols-7 text-center">
-          {Array.from({ length: 7 })
-            .map((_, i) => add(startOfWeek(today), { days: i }))
-            .map((day) => (
-              <Text key={day.toString()} color="gray" size="1">
-                {format(day, "EEE")}
-              </Text>
-            ))}
+          {eachDayOfInterval({
+            start: startOfWeek(firstDayCurrentMonth),
+            end: endOfWeek(firstDayCurrentMonth),
+          }).map((day) => (
+            <Text key={day.toString()} color="gray" size="1">
+              {format(day, "EEE")}
+            </Text>
+          ))}
         </section>
 
         <section className="grid grid-cols-7 gap-y-4">
