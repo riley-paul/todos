@@ -15,7 +15,7 @@ const RadixProvider: React.FC<ThemeProps> = (props) => {
       accentColor={ACCENT_COLOR}
       grayColor="gray"
       radius="large"
-      scaling={isMobile ? "110%" : "100%"}
+      scaling={isMobile ? "105%" : "100%"}
       {...props}
     />
   );

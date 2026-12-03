@@ -100,6 +100,7 @@ const TodoCheckbox: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
     <VerticalSpacingContainer>
       <Checkbox
         size="3"
+        className="size-7"
         variant="soft"
         checked={todo.isCompleted}
         onCheckedChange={(value) => {
