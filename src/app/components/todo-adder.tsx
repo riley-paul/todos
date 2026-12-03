@@ -1,17 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
 import { useEventListener } from "usehooks-ts";
-import { Button, Spinner, TextArea } from "@radix-ui/themes";
+import {
+  Button,
+  IconButton,
+  Popover,
+  Spinner,
+  TextArea,
+} from "@radix-ui/themes";
 import { resizeTextArea } from "@/app/lib/utils";
 import { flushSync } from "react-dom";
 import { z } from "astro/zod";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon } from "lucide-react";
+import { ClockIcon, PlusIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { type ListFullFragment } from "@/app/gql.gen";
+import { type DueDateInput, type ListFullFragment } from "@/app/gql.gen";
 import useTodoMutations from "../hooks/mutations/use-todo-mutations";
 import useMergeRefs from "../hooks/use-merge-refs";
 import TodoDueDateSelector from "./todo-due-date-selector";
+import { formatDueDate, getZonedDueDate } from "../lib/due-date.utils";
 
 const schema = z.object({
   text: z.string().nonempty("Todo text cannot be empty"),
@@ -24,6 +31,27 @@ const schema = z.object({
     .nullable(),
 });
 type Schema = z.infer<typeof schema>;
+
+const DueDateSelectorTrigger = React.forwardRef<
+  HTMLButtonElement,
+  { dueDate: DueDateInput | null }
+>(({ dueDate, ...props }, ref) => {
+  if (!dueDate) {
+    return (
+      <IconButton ref={ref} variant="outline" size="3" {...props}>
+        <ClockIcon className="size-4" />
+      </IconButton>
+    );
+  }
+
+  const zonedDate = getZonedDueDate(dueDate);
+  return (
+    <Button ref={ref} variant="outline" size="3" {...props}>
+      <ClockIcon className="size-4" />
+      {formatDueDate(zonedDate)}
+    </Button>
+  );
+});
 
 const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
   const {
@@ -61,6 +89,8 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
   );
 
   useHotkey("L", () => inputRef.current?.focus(), { ignoreInputs: true });
+
+  const [dueDatePickerOpen, setDueDatePickerOpen] = useState(false);
 
   return (
     <form onSubmit={onSubmit} className="flex gap-2">
@@ -101,10 +131,23 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
         control={control}
         name="dueDate"
         render={({ field }) => (
-          <TodoDueDateSelector
-            dueDate={field.value}
-            setDueDate={field.onChange}
-          />
+          <Popover.Root
+            open={dueDatePickerOpen}
+            onOpenChange={setDueDatePickerOpen}
+          >
+            <Popover.Trigger>
+              <DueDateSelectorTrigger dueDate={field.value} />
+            </Popover.Trigger>
+            <Popover.Content align="end" className="w-xs">
+              <TodoDueDateSelector
+                dueDate={field.value}
+                setDueDate={(value) => {
+                  field.onChange(value);
+                  setDueDatePickerOpen(false);
+                }}
+              />
+            </Popover.Content>
+          </Popover.Root>
         )}
       />
 
