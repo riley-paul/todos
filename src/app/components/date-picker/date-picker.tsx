@@ -12,6 +12,7 @@ import {
   isSameMonth,
   isToday,
   parse,
+  startOfDay,
   startOfToday,
   startOfWeek,
   startOfYear,
@@ -156,9 +157,11 @@ const MonthYearSelect: React.FC<{
 };
 
 const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
-  const today = startOfToday();
   const [currentMonth, setCurrentMonth] = useState<string>(
-    format(today, CURRENT_MONTH_FORMAT),
+    format(
+      selectedDate ? startOfDay(selectedDate) : startOfToday(),
+      CURRENT_MONTH_FORMAT,
+    ),
   );
   const firstDayCurrentMonth = parse(
     currentMonth,
