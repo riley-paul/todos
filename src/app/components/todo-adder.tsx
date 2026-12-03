@@ -18,7 +18,7 @@ const schema = z.object({
   dueDate: z
     .object({
       date: z.iso.date(),
-      time: z.iso.time({ precision: 0 }).optional(),
+      time: z.iso.time({ precision: 0 }).nullish(),
       timeZone: z.string(),
     })
     .nullable(),

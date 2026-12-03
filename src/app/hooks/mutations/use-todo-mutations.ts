@@ -20,11 +20,16 @@ import {
   useSuspenseQuery,
 } from "@apollo/client/react";
 
-function toOptimisticDueDate(
-  dueDate: DueDateInput | null | undefined,
-): TodoFragment["dueDate"] {
+function toOptimisticDueDate(dueDate: DueDateInput | null | undefined):
+  | (NonNullable<TodoFragment["dueDate"]> & {
+      __typename: "TodoDueDateObjectType";
+    })
+  | null {
   if (!dueDate) return null;
+  // __typename is required so Apollo can match the `...TodoDueDate` fragment
+  // spread when writing/reading the optimistic result.
   return {
+    __typename: "TodoDueDateObjectType",
     date: dueDate.date,
     time: dueDate.time ?? null,
     timeZone: dueDate.timeZone,
