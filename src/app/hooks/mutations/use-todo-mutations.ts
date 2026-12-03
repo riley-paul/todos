@@ -5,7 +5,9 @@ import {
   GetMeDocument,
   UncheckCompletedTodosDocument,
   UpdateTodoDocument,
+  type DueDateInput,
   type ListFullFragment,
+  type TodoFragment,
 } from "@/app/gql.gen";
 import {
   readListFromCache,
@@ -18,6 +20,17 @@ import {
   useSuspenseQuery,
 } from "@apollo/client/react";
 
+function toOptimisticDueDate(
+  dueDate: DueDateInput | null | undefined,
+): TodoFragment["dueDate"] {
+  if (!dueDate) return null;
+  return {
+    date: dueDate.date,
+    time: dueDate.time ?? null,
+    timeZone: dueDate.timeZone,
+  };
+}
+
 export default function useTodoMutations() {
   const client = useApolloClient();
 
@@ -26,7 +39,7 @@ export default function useTodoMutations() {
   } = useSuspenseQuery(GetMeDocument);
 
   const createTodoMutation = useMutation(CreateTodoDocument, {
-    optimisticResponse: ({ input: { text, listId } }, { IGNORE }) => {
+    optimisticResponse: ({ input: { text, listId, dueDate } }, { IGNORE }) => {
       const existingList = readListFromCache(client.cache, listId);
       if (!existingList) return IGNORE;
 
@@ -44,6 +57,7 @@ export default function useTodoMutations() {
               isAuthor: true,
               author: me,
               list: existingList,
+              dueDate: toOptimisticDueDate(dueDate),
             },
             ...existingList.todos,
           ],
@@ -59,7 +73,14 @@ export default function useTodoMutations() {
 
       return {
         __typename: "Mutation",
-        updateTodo: { ...todo, ...removeNullish(input) },
+        updateTodo: {
+          ...todo,
+          ...removeNullish(input),
+          dueDate:
+            input.dueDate === undefined
+              ? todo.dueDate
+              : toOptimisticDueDate(input.dueDate),
+        },
       };
     },
   });

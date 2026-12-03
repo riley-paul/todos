@@ -4,7 +4,7 @@ import type { DueDateInput } from "../gql.gen";
 import { ClockIcon } from "lucide-react";
 import DatePicker from "./date-picker/date-picker";
 
-import { format, parseISO } from "date-fns";
+import { format, parseISO, startOfToday } from "date-fns";
 import { tz } from "@date-fns/tz";
 
 type Props = {
@@ -51,17 +51,37 @@ const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
       <Popover.Content align="end" className="grid w-xs gap-4">
         <DatePicker
           selectedDate={dueDate?.date ?? null}
-          setSelectedDate={(date) => {
+          setSelectedDate={(date) =>
             setDueDate({
               date,
               time: dueDate?.time ?? null,
               timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            });
-          }}
+            })
+          }
         />
-        <Button disabled={!dueDate} onClick={() => setDueDate(null)}>
-          Clear selection
-        </Button>
+        <footer className="grid gap-2">
+          <Button
+            disabled={dueDate?.date === format(startOfToday(), "yyyy-MM-dd")}
+            variant="soft"
+            onClick={() =>
+              setDueDate({
+                date: format(startOfToday(), "yyyy-MM-dd"),
+                time: dueDate?.time ?? null,
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              })
+            }
+          >
+            Set to today
+          </Button>
+          <Button
+            variant="soft"
+            color="gray"
+            disabled={!dueDate}
+            onClick={() => setDueDate(null)}
+          >
+            Clear selection
+          </Button>
+        </footer>
       </Popover.Content>
     </Popover.Root>
   );
