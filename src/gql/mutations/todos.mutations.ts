@@ -1,14 +1,28 @@
 import { createDb } from "@/db";
 import { builder } from "../gql-builder";
+import { forbidden, notFound } from "../errors";
 import { getUserLists } from "../helpers";
 import * as tables from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notifyOtherListUsers } from "@/lib/realtime";
+import { z } from "astro/zod";
+
+const DueDateInput = builder.inputType("DueDateInput", {
+  fields: (t) => ({
+    date: t.string({ validate: { schema: z.iso.date() } }),
+    time: t.string({
+      required: false,
+      validate: { schema: z.iso.time({ precision: 0 }) },
+    }),
+    timeZone: t.string(),
+  }),
+});
 
 const CreateTodoInput = builder.inputType("CreateTodoInput", {
   fields: (t) => ({
     text: t.string(),
     listId: t.id(),
+    dueDate: t.field({ type: DueDateInput, required: false }),
   }),
 });
 
@@ -17,6 +31,7 @@ const UpdateTodoInput = builder.inputType("UpdateTodoInput", {
     text: t.string({ required: false }),
     isCompleted: t.boolean({ required: false }),
     listId: t.id({ required: false }),
+    dueDate: t.field({ type: DueDateInput, required: false }),
   }),
 });
 
@@ -29,17 +44,28 @@ builder.mutationFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(input.listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
 
-      const [newTodo] = await db
-        .insert(tables.Todo)
-        .values({
-          text: input.text,
-          listId: input.listId,
-          userId: ctx.userId,
-        })
-        .returning();
+      const newTodo = await db.transaction(async (tx) => {
+        const [newTodo] = await tx
+          .insert(tables.Todo)
+          .values({
+            text: input.text,
+            listId: input.listId,
+            userId: ctx.userId,
+          })
+          .returning();
+        if (input.dueDate) {
+          await tx.insert(tables.TodoDueDate).values({
+            todoId: newTodo.id,
+            date: input.dueDate.date,
+            time: input.dueDate.time ?? null,
+            timeZone: input.dueDate.timeZone,
+          });
+        }
+        return newTodo;
+      });
 
       await notifyOtherListUsers(ctx, newTodo.listId);
       return db.query.List.findFirst(
@@ -60,25 +86,56 @@ builder.mutationFields((t) => ({
       const todo = await db.query.Todo.findFirst({
         where: { id: { eq: todoId } },
       });
-      if (!todo) throw new Error("Todo not found");
+      if (!todo) throw notFound("Todo not found");
 
       const userLists = await getUserLists(ctx);
       if (!userLists.has(todo.listId)) {
-        throw new Error("You do not have access to this todo");
+        throw forbidden("You do not have access to this todo");
       }
       if (input.listId && !userLists.has(input.listId)) {
-        throw new Error("You cannot move to this list");
+        throw forbidden("You cannot move to this list");
       }
 
-      const [updatedTodo] = await db
-        .update(tables.Todo)
-        .set({
-          text: input.text ?? undefined,
-          isCompleted: input.isCompleted ?? undefined,
-          listId: input.listId ?? undefined,
-        })
-        .where(eq(tables.Todo.id, todoId))
-        .returning();
+      const todoUpdates = {
+        text: input.text ?? undefined,
+        isCompleted: input.isCompleted ?? undefined,
+        listId: input.listId ?? undefined,
+      };
+      const hasTodoUpdates = Object.values(todoUpdates).some(
+        (value) => value !== undefined,
+      );
+
+      let updatedTodo = todo;
+      if (hasTodoUpdates) {
+        [updatedTodo] = await db
+          .update(tables.Todo)
+          .set(todoUpdates)
+          .where(eq(tables.Todo.id, todoId))
+          .returning();
+      }
+
+      if (input.dueDate) {
+        await db
+          .insert(tables.TodoDueDate)
+          .values({
+            todoId: todoId,
+            date: input.dueDate.date,
+            time: input.dueDate.time ?? null,
+            timeZone: input.dueDate.timeZone,
+          })
+          .onConflictDoUpdate({
+            target: tables.TodoDueDate.todoId,
+            set: {
+              date: input.dueDate.date,
+              time: input.dueDate.time ?? null,
+              timeZone: input.dueDate.timeZone,
+            },
+          });
+      } else if (input.dueDate === null) {
+        await db
+          .delete(tables.TodoDueDate)
+          .where(eq(tables.TodoDueDate.todoId, todoId));
+      }
 
       await notifyOtherListUsers(ctx, [updatedTodo.listId, todo.listId]);
       return db.query.Todo.findFirst(query({ where: { id: { eq: todoId } } }));
@@ -93,11 +150,11 @@ builder.mutationFields((t) => ({
       const todo = await db.query.Todo.findFirst({
         where: { id: { eq: todoId } },
       });
-      if (!todo) throw new Error("Todo not found");
+      if (!todo) throw notFound("Todo not found");
 
       const userLists = await getUserLists(ctx);
       if (!userLists.has(todo.listId)) {
-        throw new Error("You do not have access to this todo");
+        throw forbidden("You do not have access to this todo");
       }
 
       await notifyOtherListUsers(ctx, todo.listId);
@@ -114,7 +171,7 @@ builder.mutationFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
 
       await db
@@ -139,7 +196,7 @@ builder.mutationFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
 
       await db

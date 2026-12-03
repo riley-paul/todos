@@ -2,8 +2,10 @@ import { createDb } from "@/db";
 import { env } from "cloudflare:workers";
 import SchemaBuilder from "@pothos/core";
 import DrizzlePlugin from "@pothos/plugin-drizzle";
+import ZodPlugin from "@pothos/plugin-zod";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import relations from "@/db/relations";
+import { invalidInput } from "./errors";
 
 type DrizzleRelations = typeof relations;
 
@@ -23,13 +25,17 @@ interface PothosTypes {
 const db = createDb(env);
 
 export const builder = new SchemaBuilder<PothosTypes>({
-  plugins: [DrizzlePlugin],
+  plugins: [DrizzlePlugin, ZodPlugin],
   defaultFieldNullability: false,
   defaultInputFieldRequiredness: true,
   drizzle: {
     client: db,
     getTableConfig,
     relations,
+  },
+  zod: {
+    validationError: (zodError) =>
+      invalidInput(zodError.issues.map((issue) => issue.message).join("; ")),
   },
 });
 

@@ -80,3 +80,12 @@ export const Todo = sqliteTable(
     index("todo_user_id_idx").on(table.userId),
   ],
 );
+
+export const TodoDueDate = sqliteTable("todoDueDate", {
+  todoId: text()
+    .primaryKey()
+    .references(() => Todo.id, { onDelete: "cascade" }),
+  date: text().notNull(),
+  time: text(),
+  timeZone: text().notNull(),
+});

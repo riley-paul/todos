@@ -14,6 +14,16 @@ builder.drizzleObject("User", {
   }),
 });
 
+builder.drizzleObject("TodoDueDate", {
+  name: "TodoDueDateObjectType",
+  fields: (t) => ({
+    todoId: t.exposeID("todoId"),
+    date: t.exposeString("date"),
+    time: t.exposeString("time", { nullable: true }),
+    timeZone: t.exposeString("timeZone"),
+  }),
+});
+
 builder.drizzleObject("Todo", {
   name: "TodoObjectType",
   fields: (t) => ({
@@ -23,6 +33,7 @@ builder.drizzleObject("Todo", {
     isAuthor: t.boolean({
       resolve: (parent, _args, ctx) => parent.userId === ctx.userId,
     }),
+    dueDate: t.relation("dueDate", { nullable: true }),
     author: t.relation("author"),
     list: t.relation("list"),
   }),
@@ -37,7 +48,10 @@ builder.drizzleObject("List", {
       where: eq(tables.Todo.isCompleted, false),
     }),
     todos: t.relation("todos", {
-      query: () => ({
+      query: (_args, ctx) => ({
+        where: {
+          list: { listUsers: { userId: ctx.userId, isPending: false } },
+        },
         orderBy: {
           createdAt: "desc",
         },

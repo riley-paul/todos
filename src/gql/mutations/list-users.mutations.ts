@@ -1,4 +1,5 @@
 import { builder } from "../gql-builder";
+import { conflict, forbidden, notFound } from "../errors";
 import { createDb } from "@/db";
 import * as tables from "@/db/schema";
 import { notifyOtherListUsers } from "@/lib/realtime";
@@ -21,6 +22,8 @@ builder.mutationFields((t) => ({
           ),
         )
         .returning();
+
+      if (!updated) throw notFound("Invite not found");
 
       await notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(
@@ -56,18 +59,18 @@ builder.mutationFields((t) => ({
         where: { listId, userId: ctx.userId, isPending: false },
       });
 
-      if (!isMember) throw new Error("You are not a member of the list");
+      if (!isMember) throw forbidden("You are not a member of the list");
 
       const user = await db.query.User.findFirst({ where: { email } });
 
-      if (!user) throw new Error("User not found");
+      if (!user) throw notFound("User not found");
 
       const existingInvite = await db.query.ListUser.findFirst({
         where: { listId, userId: user.id },
       });
 
       if (existingInvite)
-        throw new Error("User is already invited or a member of the list");
+        throw conflict("User is already invited or a member of the list");
 
       const [newInvite] = await db
         .insert(tables.ListUser)
@@ -91,7 +94,7 @@ builder.mutationFields((t) => ({
         where: { id: listUserId },
       });
 
-      if (!membership) throw new Error("Membership not found");
+      if (!membership) throw notFound("Membership not found");
 
       const isMember = await db.query.ListUser.findFirst({
         where: {
@@ -101,7 +104,7 @@ builder.mutationFields((t) => ({
         },
       });
 
-      if (!isMember) throw new Error("You are not a member of the list");
+      if (!isMember) throw forbidden("You are not a member of the list");
 
       await db
         .delete(tables.ListUser)

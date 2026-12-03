@@ -1,6 +1,7 @@
 import { createDb } from "@/db";
 import { getUserLists } from "./helpers";
 import { builder } from "./gql-builder";
+import { forbidden, notFound } from "./errors";
 import { sql } from "drizzle-orm";
 
 builder.queryFields((t) => ({
@@ -11,7 +12,7 @@ builder.queryFields((t) => ({
       const user = await db.query.User.findFirst(
         query({ where: { id: { eq: ctx.userId } } }),
       );
-      if (!user) throw new Error("User not found");
+      if (!user) throw notFound("User not found");
       return user;
     },
   }),
@@ -20,7 +21,8 @@ builder.queryFields((t) => ({
     type: ["List"],
     resolve: async (query, _root, _args, ctx) => {
       const db = createDb(ctx.env);
-      const userLists = await getUserLists(ctx);
+      // Pending invites are listed so the user can accept or decline them.
+      const userLists = await getUserLists(ctx, { includePending: true });
 
       const filters = [];
       if (userLists.size) filters.push({ id: { in: [...userLists] } });
@@ -62,7 +64,9 @@ builder.queryFields((t) => ({
     args: { listId: t.arg.id() },
     resolve: async (query, _root, args, ctx) => {
       const db = createDb(ctx.env);
-      const userLists = await getUserLists(ctx);
+      // Invitees load the list to see the invite screen; its todos are
+      // hidden from them by the List.todos relation filter.
+      const userLists = await getUserLists(ctx, { includePending: true });
       if (!userLists.has(args.listId)) return null;
       return db.query.List.findFirst(
         query({ where: { id: { eq: args.listId } } }),
@@ -77,7 +81,7 @@ builder.queryFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(args.listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
       return db.query.ListUser.findMany(
         query({

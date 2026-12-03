@@ -6,6 +6,7 @@ import type { InferSelectModel } from "drizzle-orm";
 type User = InferSelectModel<typeof tables.User>;
 type List = InferSelectModel<typeof tables.List>;
 type Todo = InferSelectModel<typeof tables.Todo>;
+type TodoDueDate = InferSelectModel<typeof tables.TodoDueDate>;
 type ListUser = InferSelectModel<typeof tables.ListUser>;
 
 export type Fixtures = {
@@ -20,6 +21,8 @@ export type Fixtures = {
   sharedListTodos: Todo[];
   unsharedListTodos: Todo[];
   outsideListTodos: Todo[];
+
+  todoDueDates: TodoDueDate[];
 
   pendingInvite: ListUser;
 };
@@ -143,6 +146,18 @@ export const provisionFixtures = async (db: Db): Promise<Fixtures> => {
     ])
     .returning();
 
+  const todoDueDates = await db
+    .insert(tables.TodoDueDate)
+    .values([
+      {
+        todoId: unsharedListTodos[0].id,
+        date: "2024-01-01",
+        time: "12:00",
+        timeZone: "America/New_York",
+      },
+    ])
+    .returning();
+
   const outsideListTodos = await db
     .insert(tables.Todo)
     .values([
@@ -185,6 +200,8 @@ export const provisionFixtures = async (db: Db): Promise<Fixtures> => {
     sharedListTodos,
     unsharedListTodos,
     outsideListTodos,
+
+    todoDueDates,
 
     pendingInvite,
   };
