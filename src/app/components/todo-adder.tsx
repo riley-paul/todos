@@ -39,7 +39,6 @@ const DueDateSelectorTrigger = React.forwardRef<
       variant="ghost"
       color={dueDate ? ACCENT_COLOR : "gray"}
       size="1"
-      className="gap-1.5"
       {...props}
     >
       <ClockIcon className="size-3" />

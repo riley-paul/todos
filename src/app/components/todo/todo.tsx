@@ -136,7 +136,7 @@ const TodoListBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       asChild
       size="1"
       color="gray"
-      className="flex shrink-0 items-center gap-1.5"
+      className="flex shrink-0 items-center gap-1"
     >
       <Link to="/todos/$listId" params={{ listId: todo.list.id }}>
         <ListIcon className="size-3" />
@@ -154,7 +154,7 @@ const TodoDueDateBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
     <Text
       color={isOverdue ? "red" : "gray"}
       size="1"
-      className="flex shrink-0 items-center gap-1.5"
+      className="flex shrink-0 items-center gap-1"
     >
       <ClockIcon className="size-3" />
       {formatDueDate(zonedDate)}
