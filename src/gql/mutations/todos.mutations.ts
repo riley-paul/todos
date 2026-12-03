@@ -92,42 +92,46 @@ builder.mutationFields((t) => ({
         throw forbidden("You cannot move to this list");
       }
 
-      const updatedTodo = await db.transaction(async (tx) => {
-        const [updatedTodo] = await tx
+      const todoUpdates = {
+        text: input.text ?? undefined,
+        isCompleted: input.isCompleted ?? undefined,
+        listId: input.listId ?? undefined,
+      };
+      const hasTodoUpdates = Object.values(todoUpdates).some(
+        (value) => value !== undefined,
+      );
+
+      let updatedTodo = todo;
+      if (hasTodoUpdates) {
+        [updatedTodo] = await db
           .update(tables.Todo)
-          .set({
-            text: input.text ?? undefined,
-            isCompleted: input.isCompleted ?? undefined,
-            listId: input.listId ?? undefined,
-          })
+          .set(todoUpdates)
           .where(eq(tables.Todo.id, todoId))
           .returning();
+      }
 
-        if (input.dueDate) {
-          await tx
-            .insert(tables.TodoDueDate)
-            .values({
-              todoId: todoId,
+      if (input.dueDate) {
+        await db
+          .insert(tables.TodoDueDate)
+          .values({
+            todoId: todoId,
+            date: input.dueDate.date,
+            time: input.dueDate.time ?? null,
+            timeZone: input.dueDate.timeZone,
+          })
+          .onConflictDoUpdate({
+            target: tables.TodoDueDate.todoId,
+            set: {
               date: input.dueDate.date,
               time: input.dueDate.time ?? null,
               timeZone: input.dueDate.timeZone,
-            })
-            .onConflictDoUpdate({
-              target: tables.TodoDueDate.todoId,
-              set: {
-                date: input.dueDate.date,
-                time: input.dueDate.time ?? null,
-                timeZone: input.dueDate.timeZone,
-              },
-            });
-        } else if (input.dueDate === null) {
-          await tx
-            .delete(tables.TodoDueDate)
-            .where(eq(tables.TodoDueDate.todoId, todoId));
-        }
-
-        return updatedTodo;
-      });
+            },
+          });
+      } else if (input.dueDate === null) {
+        await db
+          .delete(tables.TodoDueDate)
+          .where(eq(tables.TodoDueDate.todoId, todoId));
+      }
 
       await notifyOtherListUsers(ctx, [updatedTodo.listId, todo.listId]);
       return db.query.Todo.findFirst(query({ where: { id: { eq: todoId } } }));

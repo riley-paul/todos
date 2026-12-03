@@ -164,10 +164,16 @@ describe("todo mutations", () => {
       expect(errors).toBeUndefined();
       expect(data?.createTodo?.todos.map((t) => t.text)).toContain("Buy milk");
 
-      const rows = await testDb.query.TodoDueDate.findMany({
-        where: { date: "2024-01-01", timeZone: "America/New_York" },
+      const rows = await testDb.query.Todo.findMany({
+        where: { listId: f.mainUserUnsharedList.id, text: "Buy milk" },
+        with: { dueDate: true },
       });
       expect(rows).toHaveLength(1);
+      expect(rows[0]?.dueDate).toMatchObject({
+        date: "2024-01-01",
+        time: null,
+        timeZone: "America/New_York",
+      });
     });
   });
 
@@ -232,42 +238,45 @@ describe("todo mutations", () => {
       expect(errors).toBeUndefined();
       expect(data?.updateTodo).toMatchObject({
         id: todo.id,
-        dueDate: "2024-01-01",
-        dueDateTimeZone: "America/New_York",
+        dueDate: {
+          date: "2024-01-01",
+          time: null,
+          timeZone: "America/New_York",
+        },
       });
     });
 
     it("supports removing the due date", async () => {
-      const todo = f.unsharedListTodos.find((t) => t.dueDate !== null)!;
-      expect(todo.dueDate).not.toBeNull();
+      const todoDueDate = f.todoDueDates[0]!;
 
       const { data, errors } = await mainClient.execute(UpdateTodoDocument, {
-        todoId: todo.id,
+        todoId: todoDueDate.todoId,
         input: { dueDate: null },
       });
 
       expect(errors).toBeUndefined();
       expect(data?.updateTodo).toMatchObject({
-        id: todo.id,
+        id: todoDueDate.todoId,
         dueDate: null,
-        dueDateTimeZone: null,
       });
     });
 
     it("maintains a todo's due date if not specified in the update", async () => {
-      const todo = f.unsharedListTodos.find((t) => t.dueDate !== null)!;
-      expect(todo.dueDate).not.toBeNull();
+      const todoDueDate = f.todoDueDates[0]!;
 
       const { data, errors } = await mainClient.execute(UpdateTodoDocument, {
-        todoId: todo.id,
+        todoId: todoDueDate.todoId,
         input: { text: "Updated text" },
       });
 
       expect(errors).toBeUndefined();
       expect(data?.updateTodo).toMatchObject({
-        id: todo.id,
-        dueDate: todo.dueDate,
-        dueDateTimeZone: todo.dueDateTimeZone,
+        id: todoDueDate.todoId,
+        dueDate: {
+          date: todoDueDate.date,
+          time: todoDueDate.time,
+          timeZone: todoDueDate.timeZone,
+        },
       });
     });
   });

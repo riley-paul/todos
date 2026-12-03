@@ -15,6 +15,7 @@ export type CreateTodoInput = {
 
 export type DueDateInput = {
   date: string;
+  time?: string | null | undefined;
   timeZone: string;
 };
 
@@ -39,11 +40,11 @@ export type ListUserFragment = { id: string, isPending: boolean, user: { id: str
 
 export type ShallowListFragment = { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> };
 
-export type ListFullFragment = { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> };
+export type ListFullFragment = { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> };
 
 export type TodoDueDateFragment = { date: string, time: string | null, timeZone: string };
 
-export type TodoFragment = { id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } };
+export type TodoFragment = { id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null };
 
 export type AcceptListInviteMutationVariables = Exact<{
   listId: string | number;
@@ -84,14 +85,14 @@ export type GetListQueryVariables = Exact<{
 }>;
 
 
-export type GetListQuery = { list: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
+export type GetListQuery = { list: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
 
 export type CreateListMutationVariables = Exact<{
   input: CreateListInput;
 }>;
 
 
-export type CreateListMutation = { createList: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
+export type CreateListMutation = { createList: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
 
 export type UpdateListMutationVariables = Exact<{
   listId: string | number;
@@ -99,7 +100,7 @@ export type UpdateListMutationVariables = Exact<{
 }>;
 
 
-export type UpdateListMutation = { updateList: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
+export type UpdateListMutation = { updateList: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
 
 export type DeleteListMutationVariables = Exact<{
   listId: string | number;
@@ -118,21 +119,21 @@ export type UpdateListSortShowMutation = { updateListSortShow: Array<{ id: strin
 export type GetListsAndTodosQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetListsAndTodosQuery = { lists: Array<{ id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> }>, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }> };
+export type GetListsAndTodosQuery = { lists: Array<{ id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> }>, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }> };
 
 export type GetTodosQueryVariables = Exact<{
   listId?: string | number | null | undefined;
 }>;
 
 
-export type GetTodosQuery = { todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }> };
+export type GetTodosQuery = { todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }> };
 
 export type CreateTodoMutationVariables = Exact<{
   input: CreateTodoInput;
 }>;
 
 
-export type CreateTodoMutation = { createTodo: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
+export type CreateTodoMutation = { createTodo: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
 
 export type DeleteTodoMutationVariables = Exact<{
   todoId: string | number;
@@ -147,21 +148,21 @@ export type UpdateTodoMutationVariables = Exact<{
 }>;
 
 
-export type UpdateTodoMutation = { updateTodo: { id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } } | null };
+export type UpdateTodoMutation = { updateTodo: { id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null } | null };
 
 export type DeleteCompletedTodosMutationVariables = Exact<{
   listId: string | number;
 }>;
 
 
-export type DeleteCompletedTodosMutation = { deleteCompletedTodos: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
+export type DeleteCompletedTodosMutation = { deleteCompletedTodos: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
 
 export type UncheckCompletedTodosMutationVariables = Exact<{
   listId: string | number;
 }>;
 
 
-export type UncheckCompletedTodosMutation = { uncheckCompletedTodos: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
+export type UncheckCompletedTodosMutation = { uncheckCompletedTodos: { id: string, name: string, todoCount: number, show: boolean, order: number, isPending: boolean, todos: Array<{ id: string, text: string, isCompleted: boolean, isAuthor: boolean, author: { id: string, name: string, email: string, avatarUrl: string | null }, list: { id: string, name: string }, dueDate: { date: string, time: string | null, timeZone: string } | null }>, users: Array<{ id: string, isPending: boolean, user: { id: string, name: string, email: string, avatarUrl: string | null } }> } | null };
 
 export type GetMeQueryVariables = Exact<{ [key: string]: never; }>;
 

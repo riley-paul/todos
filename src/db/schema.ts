@@ -81,15 +81,11 @@ export const Todo = sqliteTable(
   ],
 );
 
-export const TodoDueDate = sqliteTable(
-  "todoDueDate",
-  {
-    todoId: text()
-      .notNull()
-      .references(() => Todo.id, { onDelete: "cascade" }),
-    date: text().notNull(),
-    time: text(),
-    timeZone: text().notNull(),
-  },
-  (table) => [index("todo_due_date_todo_id_idx").on(table.todoId)],
-);
+export const TodoDueDate = sqliteTable("todoDueDate", {
+  todoId: text()
+    .primaryKey()
+    .references(() => Todo.id, { onDelete: "cascade" }),
+  date: text().notNull(),
+  time: text(),
+  timeZone: text().notNull(),
+});
