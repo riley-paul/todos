@@ -121,6 +121,8 @@ export const provisionFixtures = async (db: Db): Promise<Fixtures> => {
         listId: mainUserUnsharedList.id,
         text: "Unshared todo 1",
         isCompleted: false,
+        dueDate: "2024-06-30",
+        dueDateTimeZone: "America/New_York",
       },
       {
         userId: mainUser.id,

@@ -44,4 +44,6 @@ fragment Todo on TodoObjectType {
     id
     name
   }
+  dueDate
+  dueDateTimeZone
 }
