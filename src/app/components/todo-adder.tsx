@@ -147,7 +147,10 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
                   <Dialog.Trigger>
                     <DueDateSelectorTrigger dueDate={field.value} />
                   </Dialog.Trigger>
-                  <ResponsiveDialogContent hideCloseButton>
+                  <ResponsiveDialogContent
+                    hideCloseButton
+                    onCloseAutoFocus={() => inputRef.current?.focus()}
+                  >
                     <TodoDueDateSelector
                       dueDate={field.value}
                       setDueDate={(value) => {
@@ -168,7 +171,14 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
                 <Popover.Trigger>
                   <DueDateSelectorTrigger dueDate={field.value} />
                 </Popover.Trigger>
-                <Popover.Content align="start" className="w-xs">
+                <Popover.Content
+                  align="start"
+                  className="w-xs"
+                  onCloseAutoFocus={(e) => {
+                    e.preventDefault();
+                    inputRef.current?.focus();
+                  }}
+                >
                   <TodoDueDateSelector
                     dueDate={field.value}
                     setDueDate={(value) => {
