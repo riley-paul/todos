@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, type RefObject } from "react";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 import UserBubble from "@/app/components/ui/user/user-bubble";
-import { Badge, Checkbox, IconButton, Text, TextArea } from "@radix-ui/themes";
+import { Checkbox, IconButton, Text, TextArea } from "@radix-ui/themes";
 import { cn } from "@/app/lib/utils";
 import { focusInputAtEnd, resizeTextArea } from "@/app/lib/utils";
 import TextWithLinks from "../ui/text-with-links";
@@ -14,7 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { useAtom } from "jotai";
 import { editingTodoIdAtom } from "./todos.store";
-import { ClockIcon, SaveIcon } from "lucide-react";
+import { ClockIcon, ListIcon, SaveIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { type TodoFragment } from "@/app/gql.gen";
 import { useUser } from "@/app/providers/user-provider";
@@ -132,11 +132,17 @@ const TodoListBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
 
   if (todo.list.id === listId) return null;
   return (
-    <Badge asChild>
+    <Text
+      asChild
+      size="1"
+      color="gray"
+      className="flex shrink-0 items-center gap-1.5"
+    >
       <Link to="/todos/$listId" params={{ listId: todo.list.id }}>
+        <ListIcon className="size-3" />
         {todo.list.name}
       </Link>
-    </Badge>
+    </Text>
   );
 };
 
@@ -145,10 +151,14 @@ const TodoDueDateBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const zonedDate = getZonedDueDate(todo.dueDate);
   const isOverdue = !todo.isCompleted && getIsDueDateOverdue(todo.dueDate);
   return (
-    <Badge color={isOverdue ? "red" : "gray"} className="shrink-0">
+    <Text
+      color={isOverdue ? "red" : "gray"}
+      size="1"
+      className="flex shrink-0 items-center gap-1.5"
+    >
       <ClockIcon className="size-3" />
       {formatDueDate(zonedDate)}
-    </Badge>
+    </Text>
   );
 };
 
@@ -235,7 +245,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
                 <TextWithLinks text={todo.text} />
               </Text>
             </div>
-            <footer className="flex items-center gap-1 empty:hidden">
+            <footer className="flex items-center gap-3 empty:hidden">
               <TodoDueDateBadge todo={todo} />
               <TodoListBadge todo={todo} />
             </footer>

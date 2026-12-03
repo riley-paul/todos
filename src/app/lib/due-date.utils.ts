@@ -18,7 +18,7 @@ export const formatDueDate = (zonedDate: Date) => {
   }
 
   if (zonedDate.getHours() !== 0 || zonedDate.getMinutes() !== 0) {
-    formatStr += " h:mm a";
+    formatStr += " @ h:mm a";
   }
 
   return format(zonedDate, formatStr);
