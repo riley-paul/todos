@@ -5,11 +5,15 @@ import { getUserLists } from "../helpers";
 import * as tables from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notifyOtherListUsers } from "@/lib/realtime";
+import { z } from "astro/zod";
 
 const DueDateInput = builder.inputType("DueDateInput", {
   fields: (t) => ({
-    date: t.string(),
-    time: t.string({ required: false }),
+    date: t.string({ validate: { schema: z.iso.date() } }),
+    time: t.string({
+      required: false,
+      validate: { schema: z.iso.time({ precision: 0 }) },
+    }),
     timeZone: t.string(),
   }),
 });

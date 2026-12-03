@@ -175,6 +175,75 @@ describe("todo mutations", () => {
         timeZone: "America/New_York",
       });
     });
+
+    it("supports adding a due date with a time", async () => {
+      const { errors } = await mainClient.execute(CreateTodoDocument, {
+        input: {
+          listId: f.mainUserUnsharedList.id,
+          text: "Buy milk",
+          dueDate: {
+            date: "2024-01-01",
+            time: "09:30:00",
+            timeZone: "America/New_York",
+          },
+        },
+      });
+
+      expect(errors).toBeUndefined();
+      const rows = await testDb.query.Todo.findMany({
+        where: { listId: f.mainUserUnsharedList.id, text: "Buy milk" },
+        with: { dueDate: true },
+      });
+      expect(rows[0]?.dueDate).toMatchObject({
+        date: "2024-01-01",
+        time: "09:30:00",
+      });
+    });
+
+    it.each([
+      {
+        case: "a non-ISO date",
+        dueDate: { date: "01/01/2024" },
+        message: "Invalid ISO date",
+      },
+      {
+        case: "an impossible date",
+        dueDate: { date: "2024-13-45" },
+        message: "Invalid ISO date",
+      },
+      {
+        case: "an out-of-range time",
+        dueDate: { date: "2024-01-01", time: "25:00:00" },
+        message: "Invalid ISO time",
+      },
+      {
+        case: "a time with fractional seconds",
+        dueDate: { date: "2024-01-01", time: "09:30:00.123" },
+        message: "Invalid ISO time",
+      },
+    ])("rejects a due date with $case", async ({ dueDate, message }) => {
+      const { data, errors } = await mainClient.execute(CreateTodoDocument, {
+        input: {
+          listId: f.mainUserUnsharedList.id,
+          text: "Invalid due date",
+          dueDate: { timeZone: "America/New_York", ...dueDate },
+        },
+      });
+
+      expect(errors).toMatchObject([
+        {
+          message,
+          path: ["createTodo"],
+          extensions: { code: "INVALID_INPUT" },
+        },
+      ]);
+      expect(data?.createTodo).toBeFalsy();
+
+      const rows = await testDb.query.Todo.findMany({
+        where: { text: "Invalid due date" },
+      });
+      expect(rows).toHaveLength(0);
+    });
   });
 
   describe("updateTodo", () => {
@@ -225,7 +294,7 @@ describe("todo mutations", () => {
       expect(row?.listId).toBe(f.mainUserUnsharedList.id);
     });
 
-    it("supports updating and removing the due date", async () => {
+    it("supports updating the due date", async () => {
       const todo = f.unsharedListTodos[0]!;
 
       const { data, errors } = await mainClient.execute(UpdateTodoDocument, {
@@ -258,6 +327,33 @@ describe("todo mutations", () => {
       expect(data?.updateTodo).toMatchObject({
         id: todoDueDate.todoId,
         dueDate: null,
+      });
+    });
+
+    it("rejects an invalid due date and leaves the existing one intact", async () => {
+      const todoDueDate = f.todoDueDates[0]!;
+
+      const { errors } = await mainClient.execute(UpdateTodoDocument, {
+        todoId: todoDueDate.todoId,
+        input: {
+          dueDate: { date: "not-a-date", timeZone: "America/New_York" },
+        },
+      });
+
+      expect(errors).toMatchObject([
+        {
+          message: "Invalid ISO date",
+          path: ["updateTodo"],
+          extensions: { code: "INVALID_INPUT" },
+        },
+      ]);
+      const row = await testDb.query.TodoDueDate.findFirst({
+        where: { todoId: todoDueDate.todoId },
+      });
+      expect(row).toMatchObject({
+        date: todoDueDate.date,
+        time: todoDueDate.time,
+        timeZone: todoDueDate.timeZone,
       });
     });
 

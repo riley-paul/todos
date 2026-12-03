@@ -56,6 +56,9 @@ importers:
       '@pothos/plugin-drizzle':
         specifier: ^0.20.6
         version: 0.20.6(@pothos/core@4.18.1(graphql@16.15.0))(drizzle-orm@1.0.0-rc.5-ab785fc(@libsql/client@0.18.0)(zod@4.6.7))(graphql@16.15.0)
+      '@pothos/plugin-zod':
+        specifier: ^4.3.2
+        version: 4.3.2(@pothos/core@4.18.1(graphql@16.15.0))(graphql@16.15.0)(zod@4.6.7)
       '@radix-ui/react-dialog':
         specifier: ^1.3.1
         version: 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2401,6 +2404,13 @@ packages:
       '@pothos/core': '*'
       drizzle-orm: '>=1.0.0-rc.2'
       graphql: ^16.10.0 || ^17.0.0
+
+  '@pothos/plugin-zod@4.3.2':
+    resolution: {integrity: sha512-uoUXWpV3IufWg+X6y1HtHQ5WzedJDlQzyn/4KjT9Aw3aE4SIqX/6vFHEh73FvNjd6kWFWuj4/3rJhaAG7MkURA==}
+    peerDependencies:
+      '@pothos/core': '*'
+      graphql: ^16.10.0 || ^17.0.0
+      zod: ^4.*
 
   '@pothos/selection-mapper@0.3.1':
     resolution: {integrity: sha512-M0bfitqeZSRNXLxDF51Nog24YQMQ0ERVfGH8ABWrVP8h+7rDBfaDX2Nf/kl6ajW3g6bxhLLfeoiEr091UObcsQ==}
@@ -8611,6 +8621,12 @@ snapshots:
       '@pothos/selection-mapper': 0.3.1(@pothos/core@4.18.1(graphql@16.15.0))(graphql@16.15.0)
       drizzle-orm: 1.0.0-rc.5-ab785fc(@libsql/client@0.18.0)(zod@4.6.7)
       graphql: 16.15.0
+
+  '@pothos/plugin-zod@4.3.2(@pothos/core@4.18.1(graphql@16.15.0))(graphql@16.15.0)(zod@4.6.7)':
+    dependencies:
+      '@pothos/core': 4.18.1(graphql@16.15.0)
+      graphql: 16.15.0
+      zod: 4.6.7
 
   '@pothos/selection-mapper@0.3.1(@pothos/core@4.18.1(graphql@16.15.0))(graphql@16.15.0)':
     dependencies:
