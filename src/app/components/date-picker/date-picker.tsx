@@ -29,7 +29,7 @@ import { ACCENT_COLOR } from "@/lib/constants";
 
 type Props = {
   /** ISO calendar date, e.g. "2026-12-02". */
-  selectedDate: string;
+  selectedDate: string | null;
   setSelectedDate: (date: string) => void;
 };
 
@@ -47,7 +47,7 @@ const COL_START_CLASSES = [
 
 const DayButton: React.FC<{
   day: Date;
-  selectedDay: string;
+  selectedDay: string | null;
   firstDayCurrentMonth: Date;
   onClick: (day: string) => void;
 }> = ({ day, selectedDay, firstDayCurrentMonth, onClick }) => {

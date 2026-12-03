@@ -11,9 +11,17 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { type ListFullFragment } from "@/app/gql.gen";
 import useTodoMutations from "../hooks/mutations/use-todo-mutations";
 import useMergeRefs from "../hooks/use-merge-refs";
+import TodoDueDateSelector from "./todo-due-date-selector";
 
 const schema = z.object({
   text: z.string().nonempty("Todo text cannot be empty"),
+  dueDate: z
+    .object({
+      date: z.iso.date(),
+      time: z.iso.time({ precision: 0 }).optional(),
+      timeZone: z.string(),
+    })
+    .nullable(),
 });
 type Schema = z.infer<typeof schema>;
 
@@ -24,7 +32,7 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
 
   const { control, handleSubmit, reset } = useForm<Schema>({
     resolver: zodResolver(schema),
-    values: { text: "" },
+    values: { text: "", dueDate: null },
   });
 
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
@@ -34,8 +42,8 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
     resizeTextArea(inputRef.current);
   };
 
-  const onSubmit = handleSubmit(({ text }) => {
-    createTodo({ variables: { input: { text, listId: list.id } } });
+  const onSubmit = handleSubmit(({ text, dueDate }) => {
+    createTodo({ variables: { input: { text, listId: list.id, dueDate } } });
     resetInput();
   });
 
@@ -87,6 +95,17 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
             </div>
           );
         }}
+      />
+
+      <Controller
+        control={control}
+        name="dueDate"
+        render={({ field }) => (
+          <TodoDueDateSelector
+            dueDate={field.value}
+            setDueDate={field.onChange}
+          />
+        )}
       />
 
       <input type="submit" hidden />
