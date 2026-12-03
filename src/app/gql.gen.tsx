@@ -8,8 +8,14 @@ export type CreateListInput = {
 };
 
 export type CreateTodoInput = {
+  dueDate?: DueDateInput | null | undefined;
   listId: string | number;
   text: string;
+};
+
+export type DueDateInput = {
+  date: string;
+  timeZone: string;
 };
 
 export type UpdateListInput = {
@@ -17,6 +23,7 @@ export type UpdateListInput = {
 };
 
 export type UpdateTodoInput = {
+  dueDate?: DueDateInput | null | undefined;
   isCompleted?: boolean | null | undefined;
   listId?: string | number | null | undefined;
   text?: string | null | undefined;
