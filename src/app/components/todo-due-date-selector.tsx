@@ -39,7 +39,7 @@ const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
           disabled={!dueDate}
           onClick={() => setDueDate(null)}
         >
-          Clear selection
+          Clear due date
         </Button>
         <Button
           disabled={dueDate?.date === format(startOfToday(), "yyyy-MM-dd")}

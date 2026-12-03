@@ -240,7 +240,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
         <Separator size="4" />
       </div>
 
-      <article className="grid gap-5">
+      <article className="grid gap-4">
         <section className="grid grid-cols-7 text-center">
           {eachDayOfInterval({
             start: startOfWeek(firstDayCurrentMonth),
@@ -252,7 +252,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
           ))}
         </section>
 
-        <section className="grid grid-cols-7 gap-y-5">
+        <section className="grid grid-cols-7 gap-y-4">
           {days.map((day) => (
             <DayButton
               key={day.toString()}
