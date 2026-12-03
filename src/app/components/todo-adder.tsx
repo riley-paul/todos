@@ -1,13 +1,6 @@
 import React, { useState } from "react";
 import { useEventListener } from "usehooks-ts";
-import {
-  Button,
-  Dialog,
-  IconButton,
-  Popover,
-  Spinner,
-  TextArea,
-} from "@radix-ui/themes";
+import { Button, Dialog, Popover, Spinner, TextArea } from "@radix-ui/themes";
 import { resizeTextArea } from "@/app/lib/utils";
 import { flushSync } from "react-dom";
 import { z } from "astro/zod";
@@ -22,6 +15,7 @@ import TodoDueDateSelector from "./todo-due-date-selector";
 import { formatDueDate, getZonedDueDate } from "../lib/due-date.utils";
 import { useIsMobile } from "../hooks/use-is-mobile";
 import ResponsiveDialogContent from "./ui/responsive-dialog-content";
+import { ACCENT_COLOR } from "@/lib/constants";
 
 const schema = z.object({
   text: z.string().nonempty("Todo text cannot be empty"),
@@ -39,19 +33,16 @@ const DueDateSelectorTrigger = React.forwardRef<
   HTMLButtonElement,
   { dueDate: DueDateInput | null }
 >(({ dueDate, ...props }, ref) => {
-  if (!dueDate) {
-    return (
-      <IconButton ref={ref} variant="surface" color="gray" size="3" {...props}>
-        <ClockIcon className="size-4" />
-      </IconButton>
-    );
-  }
-
-  const zonedDate = getZonedDueDate(dueDate);
   return (
-    <Button ref={ref} variant="surface" color="gray" size="3" {...props}>
-      <ClockIcon className="size-4" />
-      {formatDueDate(zonedDate)}
+    <Button
+      ref={ref}
+      variant="ghost"
+      color={dueDate ? ACCENT_COLOR : "gray"}
+      size="1"
+      {...props}
+    >
+      <ClockIcon className="size-3" />
+      {dueDate ? formatDueDate(getZonedDueDate(dueDate)) : "Add due date"}
     </Button>
   );
 });
@@ -97,54 +88,87 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
   const [dueDatePickerOpen, setDueDatePickerOpen] = useState(false);
 
   return (
-    <form onSubmit={onSubmit} className="flex gap-2">
-      <Controller
-        control={control}
-        name="text"
-        render={({ field }) => {
-          const mergedRefs = useMergeRefs(field.ref, inputRef);
-          return (
-            <div className="grid flex-1 gap-1">
-              <TextArea
-                size="3"
-                placeholder="Add a todo..."
-                rows={1}
-                className="min-h-min overflow-hidden"
-                {...field}
-                ref={mergedRefs}
-                onChange={(e) => {
-                  field.onChange(e);
-                  resizeTextArea(e.target);
-                }}
-                onFocus={(e) => {
-                  e.target.select();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    onSubmit();
-                  }
-                }}
-              />
-            </div>
-          );
-        }}
-      />
-
-      <Controller
-        control={control}
-        name="dueDate"
-        render={({ field }) => {
-          if (isMobile) {
+    <form onSubmit={onSubmit} className="grid gap-2">
+      <div className="flex gap-2">
+        <Controller
+          control={control}
+          name="text"
+          render={({ field }) => {
+            const mergedRefs = useMergeRefs(field.ref, inputRef);
             return (
-              <Dialog.Root
+              <div className="grid flex-1 gap-1">
+                <TextArea
+                  size="3"
+                  placeholder="Add a todo..."
+                  rows={1}
+                  className="min-h-min overflow-hidden"
+                  {...field}
+                  ref={mergedRefs}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    resizeTextArea(e.target);
+                  }}
+                  onFocus={(e) => {
+                    e.target.select();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      onSubmit();
+                    }
+                  }}
+                />
+              </div>
+            );
+          }}
+        />
+
+        <input type="submit" hidden />
+
+        <Button size="3" type="submit" className="px-3 sm:px-5">
+          <Spinner loading={loading}>
+            <PlusIcon className="size-5" />
+          </Spinner>
+          <span className="hidden sm:block">Add</span>
+        </Button>
+      </div>
+
+      <div>
+        <Controller
+          control={control}
+          name="dueDate"
+          render={({ field }) => {
+            if (isMobile) {
+              return (
+                <Dialog.Root
+                  open={dueDatePickerOpen}
+                  onOpenChange={setDueDatePickerOpen}
+                >
+                  <Dialog.Trigger>
+                    <DueDateSelectorTrigger dueDate={field.value} />
+                  </Dialog.Trigger>
+                  <ResponsiveDialogContent hideCloseButton>
+                    <TodoDueDateSelector
+                      dueDate={field.value}
+                      setDueDate={(value) => {
+                        field.onChange(value);
+                        setDueDatePickerOpen(false);
+                      }}
+                    />
+                  </ResponsiveDialogContent>
+                </Dialog.Root>
+              );
+            }
+
+            return (
+              <Popover.Root
                 open={dueDatePickerOpen}
                 onOpenChange={setDueDatePickerOpen}
               >
-                <Dialog.Trigger>
+                <Popover.Trigger>
                   <DueDateSelectorTrigger dueDate={field.value} />
-                </Dialog.Trigger>
-                <ResponsiveDialogContent hideCloseButton>
+                </Popover.Trigger>
+                <Popover.Content align="end" className="w-xs">
                   <TodoDueDateSelector
                     dueDate={field.value}
                     setDueDate={(value) => {
@@ -152,41 +176,12 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
                       setDueDatePickerOpen(false);
                     }}
                   />
-                </ResponsiveDialogContent>
-              </Dialog.Root>
+                </Popover.Content>
+              </Popover.Root>
             );
-          }
-
-          return (
-            <Popover.Root
-              open={dueDatePickerOpen}
-              onOpenChange={setDueDatePickerOpen}
-            >
-              <Popover.Trigger>
-                <DueDateSelectorTrigger dueDate={field.value} />
-              </Popover.Trigger>
-              <Popover.Content align="end" className="w-xs">
-                <TodoDueDateSelector
-                  dueDate={field.value}
-                  setDueDate={(value) => {
-                    field.onChange(value);
-                    setDueDatePickerOpen(false);
-                  }}
-                />
-              </Popover.Content>
-            </Popover.Root>
-          );
-        }}
-      />
-
-      <input type="submit" hidden />
-
-      <Button size="3" type="submit" className="px-3 sm:px-5">
-        <Spinner loading={loading}>
-          <PlusIcon className="size-5" />
-        </Spinner>
-        <span className="hidden sm:block">Add</span>
-      </Button>
+          }}
+        />
+      </div>
     </form>
   );
 };
