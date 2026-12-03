@@ -8,11 +8,7 @@ import {
   endOfWeek,
   endOfYear,
   format,
-  getDate,
   getDay,
-  getMonth,
-  getYear,
-  isSameDay,
   isSameMonth,
   isToday,
   parse,
@@ -32,10 +28,12 @@ import {
 import { ACCENT_COLOR } from "@/lib/constants";
 
 type Props = {
-  selectedDate: Date;
-  setSelectedDate: (date: Date) => void;
+  /** ISO calendar date, e.g. "2026-12-02". */
+  selectedDate: string;
+  setSelectedDate: (date: string) => void;
 };
 
+const ISO_DATE_FORMAT = "yyyy-MM-dd";
 const CURRENT_MONTH_FORMAT = "MMM-yyyy";
 const COL_START_CLASSES = [
   "",
@@ -49,11 +47,12 @@ const COL_START_CLASSES = [
 
 const DayButton: React.FC<{
   day: Date;
-  selectedDay: Date | null;
+  selectedDay: string;
   firstDayCurrentMonth: Date;
-  onClick: (day: Date) => void;
+  onClick: (day: string) => void;
 }> = ({ day, selectedDay, firstDayCurrentMonth, onClick }) => {
-  const isSelected = !!selectedDay && isSameDay(day, selectedDay);
+  const isoDay = format(day, ISO_DATE_FORMAT);
+  const isSelected = isoDay === selectedDay;
   const isCurrentMonth = isSameMonth(day, firstDayCurrentMonth);
   const isTodayDate = isToday(day);
 
@@ -84,11 +83,11 @@ const DayButton: React.FC<{
       radius="full"
       aria-pressed={isSelected}
       aria-label={format(day, "do MMMM yyyy")}
-      data-testid={`day-${format(day, "yyyy-MM-dd")}`}
+      data-testid={`day-${isoDay}`}
       className={className}
-      onClick={() => onClick(day)}
+      onClick={() => onClick(isoDay)}
     >
-      <time dateTime={format(day, "yyyy-MM-dd")}>{format(day, "d")}</time>
+      <time dateTime={isoDay}>{format(day, "d")}</time>
     </IconButton>
   );
 };
@@ -172,13 +171,6 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
     setCurrentMonth(format(firstDayNextMonth, CURRENT_MONTH_FORMAT));
   }
 
-  // Only change the calendar date so the time of day is preserved.
-  function selectDay(day: Date) {
-    const newDate = new Date(selectedDate);
-    newDate.setFullYear(getYear(day), getMonth(day), getDate(day));
-    setSelectedDate(newDate);
-  }
-
   return (
     <div className="grid gap-6">
       <header className="flex items-center justify-between px-4">
@@ -257,24 +249,10 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
               day={day}
               selectedDay={selectedDate}
               firstDayCurrentMonth={firstDayCurrentMonth}
-              onClick={selectDay}
+              onClick={setSelectedDate}
             />
           ))}
         </section>
-
-        {/*<section className="flex justify-end px-4">
-          <Button
-            size="1"
-            radius="full"
-            variant="soft"
-            onClick={() => {
-              setCurrentMonth(format(today, CURRENT_MONTH_FORMAT));
-              setSelectedDate(today);
-            }}
-          >
-            Today
-          </Button>
-        </section>*/}
       </article>
     </div>
   );

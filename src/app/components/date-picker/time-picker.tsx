@@ -1,32 +1,43 @@
 import { SegmentedControl, Select, Text } from "@radix-ui/themes";
-import {
-  add,
-  eachHourOfInterval,
-  eachMinuteOfInterval,
-  format,
-  getHours,
-  startOfToday,
-} from "date-fns";
 import React from "react";
 
 type Props = {
-  selectedTime: Date;
-  setSelectedTime: (time: Date) => void;
+  /** ISO 24-hour time, e.g. "14:30". */
+  selectedTime: string;
+  setSelectedTime: (time: string) => void;
 };
 
+// 12-hour clock order: "12" comes first since it's hour 0 of each AM/PM half.
+const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) =>
+  pad(i === 0 ? 12 : i),
+);
+const MINUTE_OPTIONS = Array.from({ length: 4 }, (_, i) => pad(i * 15));
+
+function pad(value: number) {
+  return value.toString().padStart(2, "0");
+}
+
+function parseTime(time: string) {
+  const [hours, minutes] = time.split(":").map((part) => parseInt(part, 10));
+  return { hours, minutes };
+}
+
+function toIsoTime(hours: number, minutes: number) {
+  return `${pad(hours)}:${pad(minutes)}`;
+}
+
 const TimePicker: React.FC<Props> = ({ selectedTime, setSelectedTime }) => {
-  const today = startOfToday();
+  const { hours, minutes } = parseTime(selectedTime);
+  const isPm = hours >= 12;
+
   return (
     <div className="flex items-center gap-2">
       <Select.Root
-        value={format(selectedTime, "hh")}
+        value={pad(hours % 12 || 12)}
         onValueChange={(hour) => {
-          const newTime = new Date(selectedTime);
-          const newTimeHours = getHours(newTime);
-          // "12" is hour 0 of its AM/PM half (12 AM = 0, 12 PM = 12).
+          // "12" maps to 0 within its AM/PM half (12 AM = 0, 12 PM = 12).
           const newHour = parseInt(hour, 10) % 12;
-          newTime.setHours(newTimeHours >= 12 ? newHour + 12 : newHour);
-          setSelectedTime(newTime);
+          setSelectedTime(toIsoTime(isPm ? newHour + 12 : newHour, minutes));
         }}
       >
         <Select.Trigger
@@ -37,16 +48,13 @@ const TimePicker: React.FC<Props> = ({ selectedTime, setSelectedTime }) => {
           data-testid="time-picker-hour-trigger"
         />
         <Select.Content>
-          {eachHourOfInterval({
-            start: today,
-            end: add(today, { hours: 11 }),
-          }).map((hour) => (
+          {HOUR_OPTIONS.map((hour) => (
             <Select.Item
-              key={hour.toString()}
-              value={format(hour, "hh")}
-              data-testid={`time-picker-hour-option-${format(hour, "hh")}`}
+              key={hour}
+              value={hour}
+              data-testid={`time-picker-hour-option-${hour}`}
             >
-              {format(hour, "hh")}
+              {hour}
             </Select.Item>
           ))}
         </Select.Content>
@@ -55,12 +63,9 @@ const TimePicker: React.FC<Props> = ({ selectedTime, setSelectedTime }) => {
       <Text>:</Text>
 
       <Select.Root
-        value={format(selectedTime, "mm")}
+        value={pad(minutes)}
         onValueChange={(minute) => {
-          const newTime = new Date(selectedTime);
-          newTime.setMinutes(parseInt(minute, 10));
-          newTime.setSeconds(0);
-          setSelectedTime(newTime);
+          setSelectedTime(toIsoTime(hours, parseInt(minute, 10)));
         }}
       >
         <Select.Trigger
@@ -71,35 +76,26 @@ const TimePicker: React.FC<Props> = ({ selectedTime, setSelectedTime }) => {
           data-testid="time-picker-minute-trigger"
         />
         <Select.Content>
-          {eachMinuteOfInterval(
-            {
-              start: today,
-              end: add(today, { minutes: 59 }),
-            },
-            { step: 15 },
-          ).map((minute) => (
+          {MINUTE_OPTIONS.map((minute) => (
             <Select.Item
-              key={minute.toString()}
-              value={format(minute, "mm")}
-              data-testid={`time-picker-minute-option-${format(minute, "mm")}`}
+              key={minute}
+              value={minute}
+              data-testid={`time-picker-minute-option-${minute}`}
             >
-              {format(minute, "mm")}
+              {minute}
             </Select.Item>
           ))}
         </Select.Content>
       </Select.Root>
 
       <SegmentedControl.Root
-        value={format(selectedTime, "a")}
+        value={isPm ? "PM" : "AM"}
         onValueChange={(amPm) => {
-          const newTime = new Date(selectedTime);
-          const newTimeHours = getHours(newTime);
-          if (amPm === "AM" && newTimeHours >= 12) {
-            newTime.setHours(newTimeHours - 12);
-          } else if (amPm === "PM" && newTimeHours < 12) {
-            newTime.setHours(newTimeHours + 12);
+          if (amPm === "AM" && isPm) {
+            setSelectedTime(toIsoTime(hours - 12, minutes));
+          } else if (amPm === "PM" && !isPm) {
+            setSelectedTime(toIsoTime(hours + 12, minutes));
           }
-          setSelectedTime(newTime);
         }}
       >
         <SegmentedControl.Item value="AM" data-testid="time-picker-am">

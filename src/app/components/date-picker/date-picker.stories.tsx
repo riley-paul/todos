@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { format } from "date-fns";
 import { useState } from "react";
 import { fn } from "storybook/test";
 import DatePicker from "./date-picker";
@@ -7,13 +8,12 @@ const meta = {
   title: "Components/DatePicker",
   component: DatePicker,
   args: {
-    selectedDate: new Date(),
+    selectedDate: format(new Date(), "yyyy-MM-dd"),
     setSelectedDate: fn(),
   },
   // DatePicker is controlled, so keep the selected date in local state to make it interactive.
   render: function Render(args) {
-    // The date control emits a timestamp, so normalize it back into a Date.
-    const [selectedDate, setSelectedDate] = useState<Date>(args.selectedDate);
+    const [selectedDate, setSelectedDate] = useState(args.selectedDate);
 
     return (
       <div className="grid max-w-xs gap-6">
@@ -25,8 +25,7 @@ const meta = {
           }}
         />
         <time className="text-sm text-gray-500">
-          Selected date: {selectedDate.toLocaleDateString()}{" "}
-          {selectedDate.toLocaleTimeString()}
+          Selected date: {selectedDate}
         </time>
       </div>
     );
