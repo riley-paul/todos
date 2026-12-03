@@ -8,12 +8,16 @@ import { cn } from "@/app/lib/utils";
 import MenuDrawerContent from "./menu-drawer-content";
 
 type Props = React.PropsWithChildren<{
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   menuItems: MenuItem[];
   dropdownProps?: DropdownMenu.ContentProps;
 }>;
 
 const ResponsiveMenu: React.FC<Props> = ({
   children,
+  open,
+  onOpenChange,
   menuItems,
   dropdownProps,
 }) => {
@@ -21,7 +25,7 @@ const ResponsiveMenu: React.FC<Props> = ({
 
   if (isMobile) {
     return (
-      <Dialog.Root>
+      <Dialog.Root open={open} onOpenChange={onOpenChange}>
         <Dialog.Trigger>{children}</Dialog.Trigger>
         <MenuDrawerContent>
           <MenuDrawer menuItems={menuItems} />
@@ -31,7 +35,7 @@ const ResponsiveMenu: React.FC<Props> = ({
   }
 
   return (
-    <DropdownMenu.Root modal={false}>
+    <DropdownMenu.Root modal={false} open={open} onOpenChange={onOpenChange}>
       <DropdownMenu.Trigger>{children}</DropdownMenu.Trigger>
       <DropdownMenu.Content
         {...dropdownProps}

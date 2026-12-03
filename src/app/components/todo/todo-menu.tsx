@@ -1,5 +1,5 @@
 import { IconButton } from "@radix-ui/themes";
-import React from "react";
+import React, { useState } from "react";
 import {
   ClockIcon,
   CornerDownRightIcon,
@@ -20,10 +20,13 @@ import {
 import { useSuspenseQuery } from "@apollo/client/react";
 import useTodoMutations from "@/app/hooks/mutations/use-todo-mutations";
 import TodoDueDateSelector from "../todo-due-date-selector";
+import { toast } from "sonner";
 
 const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const todoId = todo.id;
   const { listId } = useParams({ strict: false });
+
+  const [open, setOpen] = useState(false);
 
   const {
     deleteTodoMutation: [deleteTodo],
@@ -116,11 +119,19 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       children: (
         <TodoDueDateSelector
           dueDate={todo.dueDate}
-          setDueDate={(dueDate) =>
+          setDueDate={(dueDate) => {
             updateTodo({
               variables: { todoId, input: { dueDate } },
-            })
-          }
+              onCompleted: () => {
+                if (dueDate) {
+                  toast.success("Due date updated");
+                } else {
+                  toast.success("Due date removed");
+                }
+              },
+            });
+            setOpen(false);
+          }}
         />
       ),
     },
@@ -139,6 +150,8 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
 
   return (
     <ResponsiveMenu
+      open={open}
+      onOpenChange={setOpen}
       menuItems={menuItems}
       dropdownProps={{ className: "min-w-48", align: "end" }}
     >
