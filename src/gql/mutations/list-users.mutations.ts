@@ -25,7 +25,7 @@ builder.mutationFields((t) => ({
 
       if (!updated) throw notFound("Invite not found");
 
-      await notifyOtherListUsers(ctx, listId);
+      notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(
         query({ where: { id: { eq: updated.listId } } }),
       );
@@ -44,7 +44,7 @@ builder.mutationFields((t) => ({
             eq(tables.ListUser.userId, ctx.userId),
           ),
         );
-      await notifyOtherListUsers(ctx, listId);
+      notifyOtherListUsers(ctx, listId);
       return true;
     },
   }),
@@ -77,7 +77,7 @@ builder.mutationFields((t) => ({
         .values({ listId, userId: user.id, isPending: true })
         .returning();
 
-      await notifyOtherListUsers(ctx, listId);
+      notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(
         query({ where: { id: { eq: newInvite.listId } } }),
       );
@@ -110,7 +110,7 @@ builder.mutationFields((t) => ({
         .delete(tables.ListUser)
         .where(eq(tables.ListUser.id, listUserId));
 
-      await notifyOtherListUsers(ctx, membership.listId);
+      notifyOtherListUsers(ctx, membership.listId);
       return db.query.List.findFirst(
         query({ where: { id: { eq: membership.listId } } }),
       );

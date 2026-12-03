@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CreateTodoDocument,
   DeleteCompletedTodosDocument,
@@ -150,6 +150,29 @@ describe("todo mutations", () => {
         ],
         messages: [{ name: "invalidate", data: [f.mainUserSharedList.id] }],
       });
+    });
+
+    it("still succeeds when the realtime notification fails", async () => {
+      await createGraphqlClient({ user: f.collaboratingUser });
+      batchPublish.mockRejectedValueOnce(new Error("Ably is down"));
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      const { data, errors } = await mainClient.execute(CreateTodoDocument, {
+        input: { listId: f.mainUserSharedList.id, text: "Still saved" },
+      });
+
+      expect(errors).toBeUndefined();
+      expect(data?.createTodo?.todos.map((t) => t.text)).toContain(
+        "Still saved",
+      );
+      expect(batchPublish).toHaveBeenCalledTimes(1);
+      expect(consoleError).toHaveBeenCalledWith(
+        "Failed to notify list users",
+        expect.any(Error),
+      );
+      consoleError.mockRestore();
     });
 
     it("supports adding a due date", async () => {

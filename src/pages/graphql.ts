@@ -1,5 +1,6 @@
 import { createYoga } from "graphql-yoga";
 import type { APIRoute } from "astro";
+import { waitUntil } from "cloudflare:workers";
 
 import { builder } from "@/gql/gql-builder";
 import "@/gql";
@@ -21,6 +22,7 @@ export const ALL: APIRoute = async (ctx) => {
       userId: ctx.locals.user?.id,
       sessionId: ctx.locals.session?.id,
       env: ctx.locals.env,
+      waitUntil,
     },
     fetchAPI: { Response },
   });

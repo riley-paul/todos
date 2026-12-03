@@ -67,7 +67,7 @@ builder.mutationFields((t) => ({
         return newTodo;
       });
 
-      await notifyOtherListUsers(ctx, newTodo.listId);
+      notifyOtherListUsers(ctx, newTodo.listId);
       return db.query.List.findFirst(
         query({ where: { id: { eq: newTodo.listId } } }),
       );
@@ -137,7 +137,7 @@ builder.mutationFields((t) => ({
           .where(eq(tables.TodoDueDate.todoId, todoId));
       }
 
-      await notifyOtherListUsers(ctx, [updatedTodo.listId, todo.listId]);
+      notifyOtherListUsers(ctx, [updatedTodo.listId, todo.listId]);
       return db.query.Todo.findFirst(query({ where: { id: { eq: todoId } } }));
     },
   }),
@@ -157,8 +157,8 @@ builder.mutationFields((t) => ({
         throw forbidden("You do not have access to this todo");
       }
 
-      await notifyOtherListUsers(ctx, todo.listId);
       await db.delete(tables.Todo).where(eq(tables.Todo.id, todoId));
+      notifyOtherListUsers(ctx, todo.listId);
       return true;
     },
   }),
@@ -183,7 +183,7 @@ builder.mutationFields((t) => ({
           ),
         );
 
-      await notifyOtherListUsers(ctx, listId);
+      notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(query({ where: { id: { eq: listId } } }));
     },
   }),
@@ -209,7 +209,7 @@ builder.mutationFields((t) => ({
           ),
         );
 
-      await notifyOtherListUsers(ctx, listId);
+      notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(query({ where: { id: { eq: listId } } }));
     },
   }),

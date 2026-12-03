@@ -21,19 +21,29 @@ const getListIds = (listId: string | string[]) => {
   return unique;
 };
 
-export async function notifyOtherListUsers(
+type SessionInfo = { userId: string; sessionId: string };
+
+// Notifications run after the response is sent so a slow or failing Ably call
+// never delays or fails a mutation whose write already succeeded.
+const runInBackground = (
   ctx: BuilderContext,
-  listId: string | string[],
-) {
+  description: string,
+  task: () => Promise<unknown>,
+) => {
+  ctx.waitUntil(
+    task().catch((error) => {
+      console.error(`Failed to ${description}`, error);
+    }),
+  );
+};
+
+const findOtherListSessions = (
+  ctx: BuilderContext,
+  listIds: string[],
+): Promise<SessionInfo[]> => {
+  if (listIds.length === 0) return Promise.resolve([]);
   const db = createDb(ctx.env);
-  const ably = createAbly(ctx.env);
-
-  const listIds = getListIds(listId);
-  if (listIds.length === 0) return;
-
-  const currentSessionId = ctx.sessionId;
-
-  const listUsers = await db
+  return db
     .selectDistinct({
       userId: tables.ListUser.userId,
       sessionId: tables.UserSession.id,
@@ -46,48 +56,57 @@ export async function notifyOtherListUsers(
     .where(
       and(
         inArray(tables.ListUser.listId, listIds),
-        ne(tables.UserSession.id, currentSessionId),
+        ne(tables.UserSession.id, ctx.sessionId),
       ),
     );
+};
 
-  if (!listUsers.length) return;
+const publishInvalidate = async (
+  ctx: BuilderContext,
+  sessions: SessionInfo[],
+  listIds: string[],
+) => {
+  if (!sessions.length || !listIds.length) return;
 
-  console.log(`Notifying ${listUsers.length} channels`);
+  console.log(`Notifying ${sessions.length} channels`);
 
-  return ably.batchPublish({
-    channels: listUsers.map(createChannelName),
+  const ably = createAbly(ctx.env);
+  await ably.batchPublish({
+    channels: sessions.map(createChannelName),
     messages: [{ name: "invalidate", data: listIds }],
+  });
+};
+
+/**
+ * Tells other sessions of the given lists' members to refetch them. Call after
+ * the write, so recipients that refetch immediately see the new data.
+ */
+export function notifyOtherListUsers(
+  ctx: BuilderContext,
+  listId: string | string[],
+) {
+  const listIds = getListIds(listId);
+
+  runInBackground(ctx, "notify list users", async () => {
+    const sessions = await findOtherListSessions(ctx, listIds);
+    await publishInvalidate(ctx, sessions, listIds);
   });
 }
 
-export async function notifyUser(ctx: BuilderContext) {
-  const db = createDb(ctx.env);
-  const ably = createAbly(ctx.env);
+/**
+ * Like `notifyOtherListUsers`, for writes that remove the memberships used to
+ * find recipients (e.g. deleting a list). Resolves recipients now; call the
+ * returned function once the write has succeeded.
+ */
+export async function prepareListNotification(
+  ctx: BuilderContext,
+  listId: string | string[],
+): Promise<() => void> {
+  const listIds = getListIds(listId);
+  const sessions = await findOtherListSessions(ctx, listIds);
 
-  const currentSessionId = ctx.sessionId;
-  const currentUserId = ctx.userId;
-
-  const otherSessions = await db
-    .select({
-      userId: tables.UserSession.userId,
-      sessionId: tables.UserSession.id,
-    })
-    .from(tables.UserSession)
-    .where(
-      and(
-        eq(tables.UserSession.userId, currentUserId),
-        ne(tables.UserSession.id, currentSessionId),
-      ),
+  return () =>
+    runInBackground(ctx, "notify list users", () =>
+      publishInvalidate(ctx, sessions, listIds),
     );
-
-  if (!otherSessions) return;
-
-  console.log(
-    `Notifying ${otherSessions.length} channels for user ${currentUserId}`,
-  );
-
-  return ably.batchPublish({
-    channels: otherSessions.map(createChannelName),
-    messages: [{ name: "invalidate" }],
-  });
 }

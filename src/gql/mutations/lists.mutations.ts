@@ -5,7 +5,7 @@ import { createDb } from "@/db";
 import * as tables from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { LIST_SEPARATOR_ID } from "@/lib/constants";
-import { notifyOtherListUsers } from "@/lib/realtime";
+import { notifyOtherListUsers, prepareListNotification } from "@/lib/realtime";
 
 const CreateListInput = builder.inputType("CreateListInput", {
   fields: (t) => ({
@@ -37,7 +37,7 @@ builder.mutationFields((t) => ({
         return newList;
       });
 
-      await notifyOtherListUsers(ctx, newList.id);
+      notifyOtherListUsers(ctx, newList.id);
       return db.query.List.findFirst(
         query({ where: { id: { eq: newList.id } } }),
       );
@@ -74,7 +74,7 @@ builder.mutationFields((t) => ({
         .set({ name: input.name })
         .where(eq(tables.List.id, listId));
 
-      await notifyOtherListUsers(ctx, listId);
+      notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(query({ where: { id: { eq: listId } } }));
     },
   }),
@@ -99,8 +99,10 @@ builder.mutationFields((t) => ({
       });
       if (!listUser) throw forbidden("You do not have access to this list");
 
-      await notifyOtherListUsers(ctx, listId);
+      // Members are found via ListUser rows, which go away with the list.
+      const notify = await prepareListNotification(ctx, listId);
       await db.delete(tables.List).where(eq(tables.List.id, listId));
+      notify();
       return true;
     },
   }),

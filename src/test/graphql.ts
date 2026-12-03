@@ -4,6 +4,7 @@ import { print, type GraphQLFormattedError } from "graphql";
 import * as tables from "@/db/schema";
 import type { UserSelect, UserSessionInfo } from "@/lib/types";
 import { ALL } from "@/pages/graphql";
+import { flushWaitUntil } from "./cloudflare-workers";
 import { testDb } from "./db";
 import { testEnv } from "./env";
 
@@ -63,6 +64,8 @@ export const createGraphqlClient = async ({
       locals: { user: user ?? null, session, env: testEnv },
     } as unknown as APIContext);
 
+    await flushWaitUntil();
+
     const contentType = response.headers.get("Content-Type") ?? "";
     if (!contentType.includes("json")) {
       return {
@@ -71,7 +74,10 @@ export const createGraphqlClient = async ({
       };
     }
 
-    const body = (await response.json()) as Omit<GraphqlResult<TData>, "status">;
+    const body = (await response.json()) as Omit<
+      GraphqlResult<TData>,
+      "status"
+    >;
     return { status: response.status, ...body };
   };
 

@@ -13,6 +13,7 @@ export type BuilderContext = {
   userId: string;
   sessionId: string;
   env: Env;
+  waitUntil: (promise: Promise<unknown>) => void;
 };
 
 interface PothosTypes {
