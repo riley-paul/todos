@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, type RefObject } from "react";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 import UserBubble from "@/app/components/ui/user/user-bubble";
-import { Badge, Button, Checkbox, Text, TextArea } from "@radix-ui/themes";
+import { Badge, Checkbox, IconButton, Text, TextArea } from "@radix-ui/themes";
 import { cn } from "@/app/lib/utils";
 import { focusInputAtEnd, resizeTextArea } from "@/app/lib/utils";
 import TextWithLinks from "../ui/text-with-links";
@@ -48,7 +48,7 @@ const TodoForm: React.FC<{
         e.preventDefault();
         handleSubmit(value);
       }}
-      className="flex w-full items-start gap-2"
+      className="flex w-full items-center gap-2"
     >
       <TextArea
         ref={ref}
@@ -72,15 +72,14 @@ const TodoForm: React.FC<{
           }
         }}
       />
-      <Button
+      <IconButton
         variant="soft"
         type="submit"
-        size="2"
         onClick={() => handleSubmit(value)}
+        className="h-auto w-10 self-stretch"
       >
-        <SaveIcon className="size-4" />
-        Save
-      </Button>
+        <SaveIcon className="size-5" />
+      </IconButton>
     </form>
   );
 };
@@ -222,7 +221,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
         <>
           <TodoCheckbox todo={todo} />
           <div className="grid grow gap-2">
-            <div className="flex min-h-7 items-center">
+            <div className="flex items-center py-0.5">
               <Text
                 size="2"
                 onClick={() => setEditingTodoId(todo.id)}
