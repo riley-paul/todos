@@ -5,7 +5,6 @@ import { getUserLists } from "../helpers";
 import * as tables from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notifyOtherListUsers } from "@/lib/realtime";
-import { get } from "react-hook-form";
 
 const DueDateInput = builder.inputType("DueDateInput", {
   fields: (t) => ({
