@@ -252,7 +252,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
           </div>
           <TodoAuthorBubble todo={todo} />
           <VerticalSpacingContainer>
-            <TodoMenu todoId={todo.id} />
+            <TodoMenu todo={todo} />
           </VerticalSpacingContainer>
         </>
       )}

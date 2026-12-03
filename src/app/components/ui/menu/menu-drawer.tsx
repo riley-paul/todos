@@ -78,7 +78,11 @@ const MenuDialog: React.FC<Props> = ({ menuItems }) => {
                 </Button>
               </Dialog.Trigger>
               <MenuDrawerContent>
-                {item.children ?? <MenuDialog menuItems={item.menuItems} />}
+                {item.children ? (
+                  <div className="pt-4">{item.children}</div>
+                ) : (
+                  <MenuDialog menuItems={item.menuItems} />
+                )}
               </MenuDrawerContent>
             </Dialog.Root>
           );
