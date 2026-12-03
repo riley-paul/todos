@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useEventListener } from "usehooks-ts";
 import {
   Button,
+  Dialog,
   IconButton,
   Popover,
   Spinner,
@@ -19,6 +20,8 @@ import useTodoMutations from "../hooks/mutations/use-todo-mutations";
 import useMergeRefs from "../hooks/use-merge-refs";
 import TodoDueDateSelector from "./todo-due-date-selector";
 import { formatDueDate, getZonedDueDate } from "../lib/due-date.utils";
+import { useIsMobile } from "../hooks/use-is-mobile";
+import ResponsiveDialogContent from "./ui/responsive-dialog-content";
 
 const schema = z.object({
   text: z.string().nonempty("Todo text cannot be empty"),
@@ -38,7 +41,7 @@ const DueDateSelectorTrigger = React.forwardRef<
 >(({ dueDate, ...props }, ref) => {
   if (!dueDate) {
     return (
-      <IconButton ref={ref} variant="outline" size="3" {...props}>
+      <IconButton ref={ref} variant="surface" color="gray" size="3" {...props}>
         <ClockIcon className="size-4" />
       </IconButton>
     );
@@ -46,7 +49,7 @@ const DueDateSelectorTrigger = React.forwardRef<
 
   const zonedDate = getZonedDueDate(dueDate);
   return (
-    <Button ref={ref} variant="outline" size="3" {...props}>
+    <Button ref={ref} variant="surface" color="gray" size="3" {...props}>
       <ClockIcon className="size-4" />
       {formatDueDate(zonedDate)}
     </Button>
@@ -90,6 +93,7 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
 
   useHotkey("L", () => inputRef.current?.focus(), { ignoreInputs: true });
 
+  const isMobile = useIsMobile();
   const [dueDatePickerOpen, setDueDatePickerOpen] = useState(false);
 
   return (
@@ -130,25 +134,49 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
       <Controller
         control={control}
         name="dueDate"
-        render={({ field }) => (
-          <Popover.Root
-            open={dueDatePickerOpen}
-            onOpenChange={setDueDatePickerOpen}
-          >
-            <Popover.Trigger>
-              <DueDateSelectorTrigger dueDate={field.value} />
-            </Popover.Trigger>
-            <Popover.Content align="end" className="w-xs">
-              <TodoDueDateSelector
-                dueDate={field.value}
-                setDueDate={(value) => {
-                  field.onChange(value);
-                  setDueDatePickerOpen(false);
-                }}
-              />
-            </Popover.Content>
-          </Popover.Root>
-        )}
+        render={({ field }) => {
+          if (isMobile) {
+            return (
+              <Dialog.Root
+                open={dueDatePickerOpen}
+                onOpenChange={setDueDatePickerOpen}
+              >
+                <Dialog.Trigger>
+                  <DueDateSelectorTrigger dueDate={field.value} />
+                </Dialog.Trigger>
+                <ResponsiveDialogContent hideCloseButton>
+                  <TodoDueDateSelector
+                    dueDate={field.value}
+                    setDueDate={(value) => {
+                      field.onChange(value);
+                      setDueDatePickerOpen(false);
+                    }}
+                  />
+                </ResponsiveDialogContent>
+              </Dialog.Root>
+            );
+          }
+
+          return (
+            <Popover.Root
+              open={dueDatePickerOpen}
+              onOpenChange={setDueDatePickerOpen}
+            >
+              <Popover.Trigger>
+                <DueDateSelectorTrigger dueDate={field.value} />
+              </Popover.Trigger>
+              <Popover.Content align="end" className="w-xs">
+                <TodoDueDateSelector
+                  dueDate={field.value}
+                  setDueDate={(value) => {
+                    field.onChange(value);
+                    setDueDatePickerOpen(false);
+                  }}
+                />
+              </Popover.Content>
+            </Popover.Root>
+          );
+        }}
       />
 
       <input type="submit" hidden />

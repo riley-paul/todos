@@ -101,7 +101,11 @@ const MonthYearSelect: React.FC<{
   const today = startOfToday();
   return (
     <div className="flex items-center gap-3">
-      <Select.Root value={currentMonth} onValueChange={setCurrentMonth}>
+      <Select.Root
+        size="3"
+        value={currentMonth}
+        onValueChange={setCurrentMonth}
+      >
         <Select.Trigger
           variant="ghost"
           data-testid="date-picker-month-trigger"
@@ -121,7 +125,7 @@ const MonthYearSelect: React.FC<{
           ))}
         </Select.Content>
       </Select.Root>
-      <Select.Root value={currentYear} onValueChange={setCurrentYear}>
+      <Select.Root size="3" value={currentYear} onValueChange={setCurrentYear}>
         <Select.Trigger
           variant="ghost"
           data-testid="date-picker-year-trigger"
