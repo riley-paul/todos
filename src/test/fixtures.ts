@@ -121,8 +121,6 @@ export const provisionFixtures = async (db: Db): Promise<Fixtures> => {
         listId: mainUserUnsharedList.id,
         text: "Unshared todo 1",
         isCompleted: false,
-        dueDate: "2024-06-30",
-        dueDateTimeZone: "America/New_York",
       },
       {
         userId: mainUser.id,
@@ -144,6 +142,15 @@ export const provisionFixtures = async (db: Db): Promise<Fixtures> => {
       },
     ])
     .returning();
+
+  await db.insert(tables.TodoDueDate).values([
+    {
+      todoId: unsharedListTodos[0].id,
+      date: "2024-01-01",
+      time: "12:00",
+      timeZone: "America/New_York",
+    },
+  ]);
 
   const outsideListTodos = await db
     .insert(tables.Todo)

@@ -9,6 +9,7 @@ import { notifyOtherListUsers } from "@/lib/realtime";
 const DueDateInput = builder.inputType("DueDateInput", {
   fields: (t) => ({
     date: t.string(),
+    time: t.string({ required: false }),
     timeZone: t.string(),
   }),
 });
@@ -42,16 +43,25 @@ builder.mutationFields((t) => ({
         throw forbidden("You do not have access to this list");
       }
 
-      const [newTodo] = await db
-        .insert(tables.Todo)
-        .values({
-          text: input.text,
-          listId: input.listId,
-          userId: ctx.userId,
-          dueDate: input.dueDate?.date ?? null,
-          dueDateTimeZone: input.dueDate?.timeZone ?? null,
-        })
-        .returning();
+      const newTodo = await db.transaction(async (tx) => {
+        const [newTodo] = await tx
+          .insert(tables.Todo)
+          .values({
+            text: input.text,
+            listId: input.listId,
+            userId: ctx.userId,
+          })
+          .returning();
+        if (input.dueDate) {
+          await tx.insert(tables.TodoDueDate).values({
+            todoId: newTodo.id,
+            date: input.dueDate.date,
+            time: input.dueDate.time ?? null,
+            timeZone: input.dueDate.timeZone,
+          });
+        }
+        return newTodo;
+      });
 
       await notifyOtherListUsers(ctx, newTodo.listId);
       return db.query.List.findFirst(
@@ -82,29 +92,42 @@ builder.mutationFields((t) => ({
         throw forbidden("You cannot move to this list");
       }
 
-      const getDueDate = () => {
-        if (input.dueDate === null) {
-          return { dueDate: null, dueDateTimeZone: null };
-        }
-        if (input.dueDate) {
-          return {
-            dueDate: input.dueDate.date,
-            dueDateTimeZone: input.dueDate.timeZone,
-          };
-        }
-        return {};
-      };
+      const updatedTodo = await db.transaction(async (tx) => {
+        const [updatedTodo] = await tx
+          .update(tables.Todo)
+          .set({
+            text: input.text ?? undefined,
+            isCompleted: input.isCompleted ?? undefined,
+            listId: input.listId ?? undefined,
+          })
+          .where(eq(tables.Todo.id, todoId))
+          .returning();
 
-      const [updatedTodo] = await db
-        .update(tables.Todo)
-        .set({
-          text: input.text ?? undefined,
-          isCompleted: input.isCompleted ?? undefined,
-          listId: input.listId ?? undefined,
-          ...getDueDate(),
-        })
-        .where(eq(tables.Todo.id, todoId))
-        .returning();
+        if (input.dueDate) {
+          await tx
+            .insert(tables.TodoDueDate)
+            .values({
+              todoId: todoId,
+              date: input.dueDate.date,
+              time: input.dueDate.time ?? null,
+              timeZone: input.dueDate.timeZone,
+            })
+            .onConflictDoUpdate({
+              target: tables.TodoDueDate.todoId,
+              set: {
+                date: input.dueDate.date,
+                time: input.dueDate.time ?? null,
+                timeZone: input.dueDate.timeZone,
+              },
+            });
+        } else if (input.dueDate === null) {
+          await tx
+            .delete(tables.TodoDueDate)
+            .where(eq(tables.TodoDueDate.todoId, todoId));
+        }
+
+        return updatedTodo;
+      });
 
       await notifyOtherListUsers(ctx, [updatedTodo.listId, todo.listId]);
       return db.query.Todo.findFirst(query({ where: { id: { eq: todoId } } }));

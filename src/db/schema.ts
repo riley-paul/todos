@@ -73,12 +73,23 @@ export const Todo = sqliteTable(
     listId,
     text: text().notNull(),
     isCompleted: integer({ mode: "boolean" }).default(false).notNull(),
-    dueDate: text(),
-    dueDateTimeZone: text(),
     ...timeStamps,
   },
   (table) => [
     index("todo_list_id_idx").on(table.listId),
     index("todo_user_id_idx").on(table.userId),
   ],
+);
+
+export const TodoDueDate = sqliteTable(
+  "todoDueDate",
+  {
+    todoId: text()
+      .notNull()
+      .references(() => Todo.id, { onDelete: "cascade" }),
+    date: text().notNull(),
+    time: text(),
+    timeZone: text().notNull(),
+  },
+  (table) => [index("todo_due_date_todo_id_idx").on(table.todoId)],
 );

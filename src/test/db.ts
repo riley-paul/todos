@@ -11,4 +11,5 @@ export const resetDb = async () => {
   await testDb.delete(tables.UserSession);
   await testDb.delete(tables.List);
   await testDb.delete(tables.User);
+  await testDb.delete(tables.TodoDueDate);
 };

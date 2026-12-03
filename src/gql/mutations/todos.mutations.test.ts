@@ -164,12 +164,10 @@ describe("todo mutations", () => {
       expect(errors).toBeUndefined();
       expect(data?.createTodo?.todos.map((t) => t.text)).toContain("Buy milk");
 
-      const rows = await testDb.query.Todo.findMany({
-        where: { listId: f.mainUserUnsharedList.id, text: "Buy milk" },
+      const rows = await testDb.query.TodoDueDate.findMany({
+        where: { date: "2024-01-01", timeZone: "America/New_York" },
       });
       expect(rows).toHaveLength(1);
-      expect(rows[0]?.dueDate).toBe("2024-01-01");
-      expect(rows[0]?.dueDateTimeZone).toBe("America/New_York");
     });
   });
 

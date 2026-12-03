@@ -43,6 +43,10 @@ const relations = defineRelations(schema, (r) => ({
       from: r.Todo.listId.through(r.ListUser.listId),
       to: r.User.id.through(r.ListUser.userId),
     }),
+    dueDate: r.one.TodoDueDate({
+      from: r.Todo.id,
+      to: r.TodoDueDate.todoId,
+    }),
   },
   ListUser: {
     user: r.one.User({

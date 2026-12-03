@@ -32,6 +32,12 @@ fragment ListFull on ListObjectType {
   }
 }
 
+fragment TodoDueDate on TodoDueDateObjectType {
+  date
+  time
+  timeZone
+}
+
 fragment Todo on TodoObjectType {
   id
   text
@@ -44,6 +50,7 @@ fragment Todo on TodoObjectType {
     id
     name
   }
-  dueDate
-  dueDateTimeZone
+  dueDate {
+    ...TodoDueDate
+  }
 }
