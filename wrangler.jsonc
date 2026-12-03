@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "todos",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-04-09",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -11,5 +11,14 @@
   },
   "observability": {
     "enabled": true,
+  },
+  "queues": {
+    "producers": [
+      {
+        "queue": "user-notifications",
+        "binding": "USER_NOTIFICATIONS_QUEUE",
+      },
+    ],
+    "consumers": [{ "queue": "user-notifications" }],
   },
 }
