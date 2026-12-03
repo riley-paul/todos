@@ -1,4 +1,5 @@
 import { builder } from "../gql-builder";
+import { forbidden, notFound } from "../errors";
 import { createDb } from "@/db";
 import * as tables from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
@@ -54,7 +55,7 @@ builder.mutationFields((t) => ({
       const list = await db.query.List.findFirst({
         where: { id: { eq: listId } },
       });
-      if (!list) throw new Error("List not found");
+      if (!list) throw notFound("List not found");
 
       const listUser = await db.query.ListUser.findFirst({
         where: {
@@ -65,7 +66,7 @@ builder.mutationFields((t) => ({
           ],
         },
       });
-      if (!listUser) throw new Error("You do not have access to this list");
+      if (!listUser) throw forbidden("You do not have access to this list");
 
       await db
         .update(tables.List)
@@ -84,7 +85,7 @@ builder.mutationFields((t) => ({
       const list = await db.query.List.findFirst({
         where: { id: { eq: listId } },
       });
-      if (!list) throw new Error("List not found");
+      if (!list) throw notFound("List not found");
 
       const listUser = await db.query.ListUser.findFirst({
         where: {
@@ -95,7 +96,7 @@ builder.mutationFields((t) => ({
           ],
         },
       });
-      if (!listUser) throw new Error("You do not have access to this list");
+      if (!listUser) throw forbidden("You do not have access to this list");
 
       await db.delete(tables.List).where(eq(tables.List.id, listId));
       await notifyOtherListUsers(ctx, listId);

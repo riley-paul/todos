@@ -1,6 +1,7 @@
 import { createDb } from "@/db";
 import { getUserLists } from "./helpers";
 import { builder } from "./gql-builder";
+import { forbidden, notFound } from "./errors";
 import { sql } from "drizzle-orm";
 
 builder.queryFields((t) => ({
@@ -11,7 +12,7 @@ builder.queryFields((t) => ({
       const user = await db.query.User.findFirst(
         query({ where: { id: { eq: ctx.userId } } }),
       );
-      if (!user) throw new Error("User not found");
+      if (!user) throw notFound("User not found");
       return user;
     },
   }),
@@ -77,7 +78,7 @@ builder.queryFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(args.listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
       return db.query.ListUser.findMany(
         query({

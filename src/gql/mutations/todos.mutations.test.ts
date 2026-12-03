@@ -46,6 +46,7 @@ describe("todo mutations", () => {
         {
           message: "You do not have access to this list",
           path: ["createTodo"],
+          extensions: { code: "FORBIDDEN" },
         },
       ]);
       expect(data?.createTodo).toBeFalsy();
@@ -79,6 +80,16 @@ describe("todo mutations", () => {
   });
 
   describe("updateTodo", () => {
+    it("returns NOT_FOUND for a missing todo", async () => {
+      const { errors } = await mainClient.execute(UpdateTodoDocument, {
+        todoId: "does-not-exist",
+        input: { isCompleted: true },
+      });
+
+      expect(errors).toMatchObject([
+        { message: "Todo not found", extensions: { code: "NOT_FOUND" } },
+      ]);
+    });
     it("marks a todo as completed", async () => {
       const todo = f.unsharedListTodos.find((t) => !t.isCompleted)!;
 
@@ -103,7 +114,11 @@ describe("todo mutations", () => {
       });
 
       expect(errors).toMatchObject([
-        { message: "You cannot move to this list", path: ["updateTodo"] },
+        {
+          message: "You cannot move to this list",
+          path: ["updateTodo"],
+          extensions: { code: "FORBIDDEN" },
+        },
       ]);
       const row = await testDb.query.Todo.findFirst({
         where: { id: todo.id },

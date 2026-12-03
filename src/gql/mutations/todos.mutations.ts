@@ -1,5 +1,6 @@
 import { createDb } from "@/db";
 import { builder } from "../gql-builder";
+import { forbidden, notFound } from "../errors";
 import { getUserLists } from "../helpers";
 import * as tables from "@/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -39,7 +40,7 @@ builder.mutationFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(input.listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
 
       const [newTodo] = await db
@@ -72,14 +73,14 @@ builder.mutationFields((t) => ({
       const todo = await db.query.Todo.findFirst({
         where: { id: { eq: todoId } },
       });
-      if (!todo) throw new Error("Todo not found");
+      if (!todo) throw notFound("Todo not found");
 
       const userLists = await getUserLists(ctx);
       if (!userLists.has(todo.listId)) {
-        throw new Error("You do not have access to this todo");
+        throw forbidden("You do not have access to this todo");
       }
       if (input.listId && !userLists.has(input.listId)) {
-        throw new Error("You cannot move to this list");
+        throw forbidden("You cannot move to this list");
       }
 
       const getDueDate = () => {
@@ -119,11 +120,11 @@ builder.mutationFields((t) => ({
       const todo = await db.query.Todo.findFirst({
         where: { id: { eq: todoId } },
       });
-      if (!todo) throw new Error("Todo not found");
+      if (!todo) throw notFound("Todo not found");
 
       const userLists = await getUserLists(ctx);
       if (!userLists.has(todo.listId)) {
-        throw new Error("You do not have access to this todo");
+        throw forbidden("You do not have access to this todo");
       }
 
       await notifyOtherListUsers(ctx, todo.listId);
@@ -140,7 +141,7 @@ builder.mutationFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
 
       await db
@@ -165,7 +166,7 @@ builder.mutationFields((t) => ({
       const db = createDb(ctx.env);
       const userLists = await getUserLists(ctx);
       if (!userLists.has(listId)) {
-        throw new Error("You do not have access to this list");
+        throw forbidden("You do not have access to this list");
       }
 
       await db

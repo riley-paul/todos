@@ -1,7 +1,9 @@
 import { defineConfig } from "vitest/config";
+import { createRequire } from "node:module";
 import { resolve } from "path";
 
-const src = resolve(__dirname, "./src");
+const src = resolve(import.meta.dirname, "./src");
+const require = createRequire(import.meta.url);
 
 export default defineConfig({
   resolve: {
@@ -28,10 +30,17 @@ export default defineConfig({
       {
         extends: true,
         resolve: {
-          alias: {
-            "@": src,
-            "cloudflare:workers": resolve(src, "test/cloudflare-workers.ts"),
-          },
+          alias: [
+            { find: "@", replacement: src },
+            {
+              find: "cloudflare:workers",
+              replacement: resolve(src, "test/cloudflare-workers.ts"),
+            },
+            // graphql ships both ESM and CJS builds. graphql-yoga/pothos load the
+            // CJS one, so our code must too, or `instanceof GraphQLError` fails
+            // and yoga masks errors thrown from src/gql/errors.ts.
+            { find: /^graphql$/, replacement: require.resolve("graphql") },
+          ],
         },
         test: {
           name: "gql",
