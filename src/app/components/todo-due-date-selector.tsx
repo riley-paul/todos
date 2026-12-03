@@ -4,8 +4,8 @@ import type { DueDateInput } from "../gql.gen";
 import { ClockIcon } from "lucide-react";
 import DatePicker from "./date-picker/date-picker";
 
-import { format, parseISO, startOfToday } from "date-fns";
-import { tz } from "@date-fns/tz";
+import { format, startOfToday } from "date-fns";
+import { formatDueDate, getZonedDueDate } from "../lib/due-date.utils";
 
 type Props = {
   dueDate: DueDateInput | null;
@@ -28,14 +28,10 @@ const SelectorTrigger = React.forwardRef<
     );
   }
 
-  const zonedDate = parseISO(
-    [dueDate.date, dueDate.time].filter(Boolean).join("T"),
-    { in: tz(dueDate.timeZone) },
-  );
-
+  const zonedDate = getZonedDueDate(dueDate);
   return (
     <Button ref={ref} variant="outline" size="3" {...props}>
-      {format(zonedDate, dueDate.time ? "MMM d, yyyy h:mm a" : "MMM d, yyyy")}
+      {formatDueDate(zonedDate)}
     </Button>
   );
 });

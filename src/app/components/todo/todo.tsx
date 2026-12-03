@@ -21,12 +21,17 @@ import {
 } from "@tanstack/react-router";
 import { useAtom } from "jotai";
 import { editingTodoIdAtom } from "./todos.store";
-import { SaveIcon } from "lucide-react";
+import { ClockIcon, SaveIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { type TodoFragment } from "@/app/gql.gen";
 import { useUser } from "@/app/providers/user-provider";
 
 import useTodoMutations from "@/app/hooks/mutations/use-todo-mutations";
+import {
+  formatDueDate,
+  getIsDueDateOverdue,
+  getZonedDueDate,
+} from "@/app/lib/due-date.utils";
 
 const TodoForm: React.FC<{
   initialValue: string;
@@ -133,6 +138,18 @@ const TodoListBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   );
 };
 
+const TodoDueDateBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
+  if (!todo.dueDate) return null;
+  const zonedDate = getZonedDueDate(todo.dueDate);
+  const isOverdue = !todo.isCompleted && getIsDueDateOverdue(todo.dueDate);
+  return (
+    <Badge color={isOverdue ? "red" : "gray"} className="shrink-0">
+      <ClockIcon className="size-3" />
+      {formatDueDate(zonedDate)}
+    </Badge>
+  );
+};
+
 const TodoAuthorBubble: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const user = useUser();
 
@@ -213,6 +230,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
               <TextWithLinks text={todo.text} />
             </Text>
           </Flex>
+          <TodoDueDateBadge todo={todo} />
           <TodoListBadge todo={todo} />
           <TodoAuthorBubble todo={todo} />
           <TodoMenu todoId={todo.id} />
