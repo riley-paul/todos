@@ -220,11 +220,13 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ) : (
         <>
           <TodoCheckbox todo={todo} />
-          <div className="grid grow gap-2">
-            <div className="flex items-center py-0.5">
+          <div className="grid grow gap-1.5">
+            <div
+              onClick={() => setEditingTodoId(todo.id)}
+              className="flex items-center pt-0.5"
+            >
               <Text
                 size="2"
-                onClick={() => setEditingTodoId(todo.id)}
                 className={cn(
                   todo.isCompleted && "line-through opacity-50",
                   "leading-relaxed",
