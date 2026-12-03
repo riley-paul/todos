@@ -1,6 +1,7 @@
 import { IconButton } from "@radix-ui/themes";
 import React from "react";
 import {
+  Calendar1Icon,
   CornerDownRightIcon,
   DeleteIcon,
   Edit2Icon,
@@ -11,11 +12,17 @@ import { useAtom } from "jotai";
 import type { MenuItem } from "../ui/menu/menu.types";
 import { editingTodoIdAtom } from "./todos.store";
 import ResponsiveMenu from "../ui/menu/responsive-menu";
-import { GetListsForChipsDocument, type ListFullFragment } from "@/app/gql.gen";
+import {
+  GetListsForChipsDocument,
+  type ListFullFragment,
+  type TodoFragment,
+} from "@/app/gql.gen";
 import { useSuspenseQuery } from "@apollo/client/react";
 import useTodoMutations from "@/app/hooks/mutations/use-todo-mutations";
+import TodoDueDateSelector from "../todo-due-date-selector";
 
-const TodoMenu: React.FC<{ todoId: string }> = ({ todoId }) => {
+const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
+  const todoId = todo.id;
   const { listId } = useParams({ strict: false });
 
   const {
@@ -98,7 +105,24 @@ const TodoMenu: React.FC<{ todoId: string }> = ({ todoId }) => {
       key: "move",
       text: "Move",
       icon: <CornerDownRightIcon className="size-4 opacity-70" />,
-      children: moveMenuItems,
+      menuItems: moveMenuItems,
+    },
+    {
+      type: "parent",
+      key: "due-date",
+      text: "Due date",
+      icon: <Calendar1Icon className="size-4 opacity-70" />,
+      menuItems: [],
+      children: (
+        <TodoDueDateSelector
+          dueDate={todo.dueDate}
+          setDueDate={(dueDate) =>
+            updateTodo({
+              variables: { todoId, input: { dueDate } },
+            })
+          }
+        />
+      ),
     },
     {
       type: "separator",

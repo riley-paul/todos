@@ -26,7 +26,8 @@ export type MenuItem =
     } & BaseMenuItem)
   | ({
       type: "parent";
-      children: MenuItem[];
+      menuItems: MenuItem[];
+      children?: React.ReactNode;
     } & BaseMenuItem)
   | {
       type: "separator";
