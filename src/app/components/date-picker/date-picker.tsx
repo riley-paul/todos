@@ -26,6 +26,7 @@ import {
   type ButtonProps,
 } from "@radix-ui/themes";
 import { ACCENT_COLOR } from "@/lib/constants";
+import { useIsMobile } from "@/app/hooks/use-is-mobile";
 
 type Props = {
   /** ISO calendar date, e.g. "2026-12-02". */
@@ -99,10 +100,11 @@ const MonthYearSelect: React.FC<{
   setCurrentYear: (year: string) => void;
 }> = ({ currentMonth, setCurrentMonth, currentYear, setCurrentYear }) => {
   const today = startOfToday();
+  const isMobile = useIsMobile();
   return (
     <div className="flex items-center gap-3">
       <Select.Root
-        size="3"
+        size={isMobile ? "3" : "2"}
         value={currentMonth}
         onValueChange={setCurrentMonth}
       >
@@ -125,7 +127,11 @@ const MonthYearSelect: React.FC<{
           ))}
         </Select.Content>
       </Select.Root>
-      <Select.Root size="3" value={currentYear} onValueChange={setCurrentYear}>
+      <Select.Root
+        size={isMobile ? "3" : "2"}
+        value={currentYear}
+        onValueChange={setCurrentYear}
+      >
         <Select.Trigger
           variant="ghost"
           data-testid="date-picker-year-trigger"
@@ -176,7 +182,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4">
       <header className="flex items-center justify-between px-4">
         <IconButton
           variant="ghost"
@@ -230,7 +236,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
         </IconButton>
       </header>
 
-      <div className="px-2">
+      <div className="px-2 pb-2">
         <Separator size="4" />
       </div>
 

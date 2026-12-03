@@ -230,7 +230,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ) : (
         <>
           <TodoCheckbox todo={todo} />
-          <div className="grid grow gap-1.5">
+          <div className="grid grow gap-1">
             <div
               onClick={() => setEditingTodoId(todo.id)}
               className="flex items-center pt-0.5"

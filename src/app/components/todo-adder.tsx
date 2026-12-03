@@ -39,6 +39,7 @@ const DueDateSelectorTrigger = React.forwardRef<
       variant="ghost"
       color={dueDate ? ACCENT_COLOR : "gray"}
       size="1"
+      className="gap-1.5"
       {...props}
     >
       <ClockIcon className="size-3" />
@@ -168,7 +169,7 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
                 <Popover.Trigger>
                   <DueDateSelectorTrigger dueDate={field.value} />
                 </Popover.Trigger>
-                <Popover.Content align="end" className="w-xs">
+                <Popover.Content align="start" className="w-xs">
                   <TodoDueDateSelector
                     dueDate={field.value}
                     setDueDate={(value) => {

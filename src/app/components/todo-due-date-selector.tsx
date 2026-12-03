@@ -4,6 +4,8 @@ import type { DueDateInput } from "../gql.gen";
 import DatePicker from "./date-picker/date-picker";
 
 import { format, startOfToday } from "date-fns";
+import { useIsMobile } from "../hooks/use-is-mobile";
+import { cn } from "../lib/utils";
 
 type Props = {
   dueDate: DueDateInput | null;
@@ -11,8 +13,14 @@ type Props = {
 };
 
 const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
+  const isMobile = useIsMobile();
   return (
-    <div className="flex min-h-[70vh] flex-col justify-between gap-8">
+    <div
+      className={cn(
+        "flex flex-col justify-between gap-8",
+        isMobile && "min-h-[70vh]",
+      )}
+    >
       <DatePicker
         selectedDate={dueDate?.date ?? null}
         setSelectedDate={(date) =>
@@ -23,10 +31,10 @@ const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
           })
         }
       />
-      <footer className="grid gap-3">
+      <footer className="grid gap-2">
         <Button
           variant="soft"
-          size="3"
+          size={isMobile ? "3" : "2"}
           color="gray"
           disabled={!dueDate}
           onClick={() => setDueDate(null)}
@@ -36,7 +44,7 @@ const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
         <Button
           disabled={dueDate?.date === format(startOfToday(), "yyyy-MM-dd")}
           variant="soft"
-          size="3"
+          size={isMobile ? "3" : "2"}
           onClick={() =>
             setDueDate({
               date: format(startOfToday(), "yyyy-MM-dd"),
