@@ -1,14 +1,7 @@
-import React, { useEffect, type RefObject } from "react";
+import React, { useEffect, useRef, type RefObject } from "react";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 import UserBubble from "@/app/components/ui/user/user-bubble";
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Flex,
-  Text,
-  TextArea,
-} from "@radix-ui/themes";
+import { Badge, Button, Checkbox, Text, TextArea } from "@radix-ui/themes";
 import { cn } from "@/app/lib/utils";
 import { focusInputAtEnd, resizeTextArea } from "@/app/lib/utils";
 import TextWithLinks from "../ui/text-with-links";
@@ -92,36 +85,46 @@ const TodoForm: React.FC<{
   );
 };
 
+const VerticalSpacingContainer: React.FC<React.PropsWithChildren> = ({
+  children,
+}) => (
+  <div className="flex h-7 shrink-0 items-center justify-center">
+    {children}
+  </div>
+);
+
 const TodoCheckbox: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const {
     updateTodoMutation: [updateTodo],
   } = useTodoMutations();
   return (
-    <Checkbox
-      size="3"
-      variant="soft"
-      checked={todo.isCompleted}
-      onCheckedChange={(value) => {
-        const isCompleted = Boolean(value);
-        updateTodo({
-          variables: { todoId: todo.id, input: { isCompleted } },
-          optimisticResponse: { updateTodo: { ...todo, isCompleted } },
-          update: (cache) => {
-            const listCacheId = cache.identify({
-              __typename: "ListObjectType",
-              id: todo.list.id,
-            });
-            cache.modify({
-              id: listCacheId,
-              fields: {
-                todoCount: (existingCount) =>
-                  isCompleted ? existingCount - 1 : existingCount + 1,
-              },
-            });
-          },
-        });
-      }}
-    />
+    <VerticalSpacingContainer>
+      <Checkbox
+        size="3"
+        variant="soft"
+        checked={todo.isCompleted}
+        onCheckedChange={(value) => {
+          const isCompleted = Boolean(value);
+          updateTodo({
+            variables: { todoId: todo.id, input: { isCompleted } },
+            optimisticResponse: { updateTodo: { ...todo, isCompleted } },
+            update: (cache) => {
+              const listCacheId = cache.identify({
+                __typename: "ListObjectType",
+                id: todo.list.id,
+              });
+              cache.modify({
+                id: listCacheId,
+                fields: {
+                  todoCount: (existingCount) =>
+                    isCompleted ? existingCount - 1 : existingCount + 1,
+                },
+              });
+            },
+          });
+        }}
+      />
+    </VerticalSpacingContainer>
   );
 };
 
@@ -154,7 +157,11 @@ const TodoAuthorBubble: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const user = useUser();
 
   if (user.id === todo.author.id) return null;
-  return <UserBubble user={todo.author} avatarProps={{ size: "1" }} />;
+  return (
+    <VerticalSpacingContainer>
+      <UserBubble user={todo.author} avatarProps={{ size: "1" }} />
+    </VerticalSpacingContainer>
+  );
 };
 
 const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
@@ -167,7 +174,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const [editingTodoId, setEditingTodoId] = useAtom(editingTodoIdAtom);
   const isEditing = editingTodoId === todo.id;
 
-  const ref = React.useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   const { highlightedTodoId } = useSearch({ strict: false });
   const isHighlighted = highlightedTodoId === todo.id;
@@ -196,8 +203,8 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ref={ref}
       className={cn(
         (isHighlighted || isEditing) && "bg-accent-3",
-        "xs:hover:bg-accent-3",
-        "rounded-3 -mx-3 flex min-h-11 items-center gap-2 px-3 py-1 transition-colors ease-in",
+        "xs:hover:bg-accent-3 transition-colors ease-in",
+        "rounded-3 -mx-3 flex items-start gap-2 px-3 py-1.5",
       )}
     >
       {isEditing ? (
@@ -214,26 +221,28 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ) : (
         <>
           <TodoCheckbox todo={todo} />
-          <Flex
-            flexGrow="1"
-            align="center"
-            onClick={() => setEditingTodoId(todo.id)}
-            className="min-w-0 wrap-break-word whitespace-normal"
-          >
-            <Text
-              size="2"
-              className={cn(
-                todo.isCompleted && "line-through opacity-50",
-                "leading-relaxed",
-              )}
-            >
-              <TextWithLinks text={todo.text} />
-            </Text>
-          </Flex>
-          <TodoDueDateBadge todo={todo} />
-          <TodoListBadge todo={todo} />
+          <div className="grid grow gap-2">
+            <div className="flex min-h-7 items-center">
+              <Text
+                size="2"
+                onClick={() => setEditingTodoId(todo.id)}
+                className={cn(
+                  todo.isCompleted && "line-through opacity-50",
+                  "leading-relaxed",
+                )}
+              >
+                <TextWithLinks text={todo.text} />
+              </Text>
+            </div>
+            <footer className="flex items-center gap-1 empty:hidden">
+              <TodoDueDateBadge todo={todo} />
+              <TodoListBadge todo={todo} />
+            </footer>
+          </div>
           <TodoAuthorBubble todo={todo} />
-          <TodoMenu todoId={todo.id} />
+          <VerticalSpacingContainer>
+            <TodoMenu todoId={todo.id} />
+          </VerticalSpacingContainer>
         </>
       )}
     </div>
