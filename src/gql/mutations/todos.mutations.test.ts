@@ -1,8 +1,10 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   CreateTodoDocument,
   DeleteCompletedTodosDocument,
+  DeleteTodoDocument,
+  UncheckCompletedTodosDocument,
   UpdateTodoDocument,
 } from "@/app/gql.gen";
 import * as tables from "@/db/schema";
@@ -19,6 +21,78 @@ describe("todo mutations", () => {
   beforeEach(async () => {
     f = await provisionFixtures(testDb);
     mainClient = await createGraphqlClient({ user: f.mainUser });
+  });
+
+  describe("pending invitees cannot modify the list's todos", () => {
+    let invitee: GraphqlClient;
+    const forbiddenError = [{ extensions: { code: "FORBIDDEN" } }];
+
+    beforeEach(async () => {
+      invitee = await createGraphqlClient({ user: f.collaboratingUser });
+    });
+
+    it("createTodo", async () => {
+      const { errors } = await invitee.execute(CreateTodoDocument, {
+        input: { listId: f.outsideUserList.id, text: "Not yet" },
+      });
+      expect(errors).toMatchObject(forbiddenError);
+    });
+
+    it("updateTodo", async () => {
+      const { errors } = await invitee.execute(UpdateTodoDocument, {
+        todoId: f.outsideListTodos[0]!.id,
+        input: { text: "Edited" },
+      });
+      expect(errors).toMatchObject(forbiddenError);
+    });
+
+    it("updateTodo cannot move a todo into the pending list", async () => {
+      const { errors } = await invitee.execute(UpdateTodoDocument, {
+        todoId: f.sharedListTodos[0]!.id,
+        input: { listId: f.outsideUserList.id },
+      });
+      expect(errors).toMatchObject(forbiddenError);
+    });
+
+    it("deleteTodo", async () => {
+      const { errors } = await invitee.execute(DeleteTodoDocument, {
+        todoId: f.outsideListTodos[0]!.id,
+      });
+      expect(errors).toMatchObject(forbiddenError);
+    });
+
+    it("deleteCompletedTodos", async () => {
+      const { errors } = await invitee.execute(DeleteCompletedTodosDocument, {
+        listId: f.outsideUserList.id,
+      });
+      expect(errors).toMatchObject(forbiddenError);
+    });
+
+    it("uncheckCompletedTodos", async () => {
+      const { errors } = await invitee.execute(UncheckCompletedTodosDocument, {
+        listId: f.outsideUserList.id,
+      });
+      expect(errors).toMatchObject(forbiddenError);
+    });
+
+    afterEach(async () => {
+      const rows = await testDb
+        .select()
+        .from(tables.Todo)
+        .where(eq(tables.Todo.listId, f.outsideUserList.id));
+      expect(rows).toEqual(
+        expect.arrayContaining(
+          f.outsideListTodos.map((t) =>
+            expect.objectContaining({
+              id: t.id,
+              text: t.text,
+              isCompleted: t.isCompleted,
+            }),
+          ),
+        ),
+      );
+      expect(rows).toHaveLength(f.outsideListTodos.length);
+    });
   });
 
   describe("createTodo", () => {

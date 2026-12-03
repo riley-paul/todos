@@ -39,7 +39,10 @@ builder.drizzleObject("List", {
       where: eq(tables.Todo.isCompleted, false),
     }),
     todos: t.relation("todos", {
-      query: () => ({
+      query: (_args, ctx) => ({
+        where: {
+          list: { listUsers: { userId: ctx.userId, isPending: false } },
+        },
         orderBy: {
           createdAt: "desc",
         },

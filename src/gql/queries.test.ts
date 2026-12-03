@@ -1,9 +1,12 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   GetListDocument,
+  GetListsForChipsDocument,
   GetMeDocument,
   GetTodosDocument,
 } from "@/app/gql.gen";
+import * as tables from "@/db/schema";
 import { testDb } from "@/test/db";
 import { provisionFixtures, type Fixtures } from "@/test/fixtures";
 import { createGraphqlClient, type GraphqlClient } from "@/test/graphql";
@@ -47,5 +50,51 @@ describe("queries", () => {
     });
     expect(errors).toBeUndefined();
     expect(data?.list).toBeNull();
+  });
+
+  describe("pending invitees", () => {
+    let invitee: GraphqlClient;
+
+    beforeEach(async () => {
+      invitee = await createGraphqlClient({ user: f.collaboratingUser });
+    });
+
+    it("see the pending list in lists", async () => {
+      const { data } = await invitee.execute(GetListsForChipsDocument);
+      expect(data?.lists).toContainEqual(
+        expect.objectContaining({ id: f.outsideUserList.id, isPending: true }),
+      );
+    });
+
+    it("can load the list for the invite screen, but not its todos", async () => {
+      const { data, errors } = await invitee.execute(GetListDocument, {
+        listId: f.outsideUserList.id,
+      });
+      expect(errors).toBeUndefined();
+      expect(data?.list).toMatchObject({
+        id: f.outsideUserList.id,
+        isPending: true,
+        todos: [],
+      });
+    });
+
+    it("don't get the list's todos from the todos query", async () => {
+      const { data } = await invitee.execute(GetTodosDocument, {
+        listId: f.outsideUserList.id,
+      });
+      expect(data?.todos).toEqual([]);
+    });
+
+    it("see the todos once they accept", async () => {
+      await testDb
+        .update(tables.ListUser)
+        .set({ isPending: false })
+        .where(eq(tables.ListUser.id, f.pendingInvite.id));
+
+      const { data } = await invitee.execute(GetListDocument, {
+        listId: f.outsideUserList.id,
+      });
+      expect(data?.list?.todos).toHaveLength(f.outsideListTodos.length);
+    });
   });
 });

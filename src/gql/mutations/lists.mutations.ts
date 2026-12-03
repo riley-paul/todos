@@ -1,5 +1,6 @@
 import { builder } from "../gql-builder";
 import { forbidden, notFound } from "../errors";
+import { getUserLists } from "../helpers";
 import { createDb } from "@/db";
 import * as tables from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
@@ -98,8 +99,8 @@ builder.mutationFields((t) => ({
       });
       if (!listUser) throw forbidden("You do not have access to this list");
 
-      await db.delete(tables.List).where(eq(tables.List.id, listId));
       await notifyOtherListUsers(ctx, listId);
+      await db.delete(tables.List).where(eq(tables.List.id, listId));
       return true;
     },
   }),
@@ -135,7 +136,13 @@ builder.mutationFields((t) => ({
          AND "listId" IN (${sql.join(listIds, sql`, `)});
      `);
 
-      return db.query.List.findMany(query({ where: { id: { in: listIds } } }));
+      const userLists = await getUserLists(ctx, { includePending: true });
+      const memberListIds = listIds.filter((id) => userLists.has(id));
+      if (!memberListIds.length) return [];
+
+      return db.query.List.findMany(
+        query({ where: { id: { in: memberListIds } } }),
+      );
     },
   }),
 }));

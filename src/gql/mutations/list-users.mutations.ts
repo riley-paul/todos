@@ -23,6 +23,8 @@ builder.mutationFields((t) => ({
         )
         .returning();
 
+      if (!updated) throw notFound("Invite not found");
+
       await notifyOtherListUsers(ctx, listId);
       return db.query.List.findFirst(
         query({ where: { id: { eq: updated.listId } } }),
