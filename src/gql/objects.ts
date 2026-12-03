@@ -23,6 +23,8 @@ builder.drizzleObject("Todo", {
     isAuthor: t.boolean({
       resolve: (parent, _args, ctx) => parent.userId === ctx.userId,
     }),
+    dueDate: t.exposeString("dueDate", { nullable: true }),
+    dueDateTimeZone: t.exposeString("dueDateTimeZone", { nullable: true }),
     author: t.relation("author"),
     list: t.relation("list"),
   }),

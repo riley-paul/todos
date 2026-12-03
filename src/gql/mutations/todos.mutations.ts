@@ -4,11 +4,20 @@ import { getUserLists } from "../helpers";
 import * as tables from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notifyOtherListUsers } from "@/lib/realtime";
+import { get } from "react-hook-form";
+
+const DueDateInput = builder.inputType("DueDateInput", {
+  fields: (t) => ({
+    date: t.string(),
+    timeZone: t.string(),
+  }),
+});
 
 const CreateTodoInput = builder.inputType("CreateTodoInput", {
   fields: (t) => ({
     text: t.string(),
     listId: t.id(),
+    dueDate: t.field({ type: DueDateInput, required: false }),
   }),
 });
 
@@ -17,6 +26,7 @@ const UpdateTodoInput = builder.inputType("UpdateTodoInput", {
     text: t.string({ required: false }),
     isCompleted: t.boolean({ required: false }),
     listId: t.id({ required: false }),
+    dueDate: t.field({ type: DueDateInput, required: false }),
   }),
 });
 
@@ -38,6 +48,8 @@ builder.mutationFields((t) => ({
           text: input.text,
           listId: input.listId,
           userId: ctx.userId,
+          dueDate: input.dueDate?.date ?? null,
+          dueDateTimeZone: input.dueDate?.timeZone ?? null,
         })
         .returning();
 
@@ -70,12 +82,26 @@ builder.mutationFields((t) => ({
         throw new Error("You cannot move to this list");
       }
 
+      const getDueDate = () => {
+        if (input.dueDate === null) {
+          return { dueDate: null, dueDateTimeZone: null };
+        }
+        if (input.dueDate) {
+          return {
+            dueDate: input.dueDate.date,
+            dueDateTimeZone: input.dueDate.timeZone,
+          };
+        }
+        return {};
+      };
+
       const [updatedTodo] = await db
         .update(tables.Todo)
         .set({
           text: input.text ?? undefined,
           isCompleted: input.isCompleted ?? undefined,
           listId: input.listId ?? undefined,
+          ...getDueDate(),
         })
         .where(eq(tables.Todo.id, todoId))
         .returning();

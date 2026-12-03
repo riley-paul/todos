@@ -23,6 +23,8 @@ export const ALL: APIRoute = async (ctx) => {
       env: ctx.locals.env,
     },
     fetchAPI: { Response },
+    // Resolvers throw user-facing messages, so send them to clients as-is.
+    maskedErrors: false,
   });
   return yoga(ctx.request);
 };

@@ -195,6 +195,9 @@ importers:
       drizzle-kit:
         specifier: 1.0.0-rc.5-ab785fc
         version: 1.0.0-rc.5-ab785fc
+      graphql:
+        specifier: 16.14.2
+        version: 16.14.2
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
