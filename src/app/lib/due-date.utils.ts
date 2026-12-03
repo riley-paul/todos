@@ -1,4 +1,4 @@
-import { endOfDay, format, isPast, parseISO } from "date-fns";
+import { endOfDay, format, isPast, isThisYear, parseISO } from "date-fns";
 import type { DueDateInput, TodoDueDateFragment } from "../gql.gen";
 import { tz } from "@date-fns/tz";
 
@@ -13,7 +13,7 @@ export const getZonedDueDate = (dueDate: DueDate) => {
 export const formatDueDate = (zonedDate: Date) => {
   let formatStr = "MMM d";
 
-  if (zonedDate.getFullYear() !== new Date().getFullYear()) {
+  if (!isThisYear(zonedDate)) {
     formatStr += ", yyyy";
   }
 

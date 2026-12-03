@@ -3,7 +3,7 @@ import React from "react";
 
 type Props = {
   /** ISO 24-hour time, e.g. "14:30". */
-  selectedTime: string;
+  selectedTime: string | null;
   setSelectedTime: (time: string) => void;
 };
 
@@ -17,7 +17,8 @@ function pad(value: number) {
   return value.toString().padStart(2, "0");
 }
 
-function parseTime(time: string) {
+function parseTime(time: string | null) {
+  if (!time) return { hours: 9, minutes: 0 };
   const [hours, minutes] = time.split(":").map((part) => parseInt(part, 10));
   return { hours, minutes };
 }

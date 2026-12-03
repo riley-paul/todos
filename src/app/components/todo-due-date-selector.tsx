@@ -31,6 +31,7 @@ const SelectorTrigger = React.forwardRef<
   const zonedDate = getZonedDueDate(dueDate);
   return (
     <Button ref={ref} variant="outline" size="3" {...props}>
+      <ClockIcon className="size-4" />
       {formatDueDate(zonedDate)}
     </Button>
   );
