@@ -11,5 +11,11 @@ export function registerServiceWorker(onUpdate: () => void) {
     onUpdate();
   });
 
+  // The SW served a cached app shell but found the session has expired.
+  // Reloading hits the network and lets the server redirect to /welcome.
+  wb.addEventListener("message", (event) => {
+    if (event.data?.type === "SESSION_EXPIRED") window.location.reload();
+  });
+
   wb.register();
 }
