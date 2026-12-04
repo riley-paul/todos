@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Button, DropdownMenu } from "@radix-ui/themes";
+import { Button, Dialog, DropdownMenu } from "@radix-ui/themes";
 import { format } from "date-fns";
+import { XIcon } from "lucide-react";
 import { useState } from "react";
 import { fn } from "storybook/test";
+import MenuDrawer from "@/app/components/ui/menu/menu-drawer";
+import MenuDrawerContent from "@/app/components/ui/menu/menu-drawer-content";
 import DatePicker from "./date-picker";
 
 const meta = {
@@ -37,6 +40,55 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+// Mirrors the mobile branch of ResponsiveMenu: the picker is rendered inside the menu drawer.
+// useIsMobile is a `max-width` media query, so pinning the preview iframe to a mobile
+// viewport (320px wide) makes it return true without mocking the hook.
+export const InMobileDrawer: Story = {
+  globals: {
+    viewport: { value: "mobile2", isRotated: false },
+  },
+  render: function Render(args) {
+    const [selectedDate, setSelectedDate] = useState(args.selectedDate);
+    const [open, setOpen] = useState(true);
+
+    return (
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger>
+          <Button variant="soft">{selectedDate ?? "Pick a date"}</Button>
+        </Dialog.Trigger>
+        <MenuDrawerContent>
+          <MenuDrawer
+            menuItems={[
+              {
+                key: "date-picker",
+                type: "custom",
+                component: (
+                  <DatePicker
+                    selectedDate={selectedDate}
+                    setSelectedDate={(date) => {
+                      setSelectedDate(date);
+                      args.setSelectedDate(date);
+                    }}
+                  />
+                ),
+              },
+              { type: "separator" },
+              {
+                key: "clear-selection",
+                type: "item",
+                icon: <XIcon className="size-4 opacity-70" />,
+                text: "Clear selection",
+                onClick: () => setSelectedDate(null),
+                disabled: !selectedDate,
+              },
+            ]}
+          />
+        </MenuDrawerContent>
+      </Dialog.Root>
+    );
+  },
+};
 
 // Mirrors how the picker is rendered inside a dropdown menu in the app, held open so it can be inspected.
 export const InDropdown: Story = {

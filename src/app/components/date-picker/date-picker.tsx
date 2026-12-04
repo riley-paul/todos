@@ -2,11 +2,8 @@ import React, { useState } from "react";
 import {
   add,
   eachDayOfInterval,
-  eachMonthOfInterval,
-  eachYearOfInterval,
   endOfMonth,
   endOfWeek,
-  endOfYear,
   format,
   getDay,
   isSameMonth,
@@ -15,13 +12,11 @@ import {
   startOfDay,
   startOfToday,
   startOfWeek,
-  startOfYear,
 } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon, DotIcon } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import {
   IconButton,
-  Select,
   Text,
   Tooltip,
   type ButtonProps,
@@ -99,58 +94,58 @@ const DayButton: React.FC<{
   );
 };
 
-const MonthYearSelect: React.FC<{
-  currentMonth: string;
-  setCurrentMonth: (month: string) => void;
-  currentYear: string;
-  setCurrentYear: (year: string) => void;
-}> = ({ currentMonth, setCurrentMonth, currentYear, setCurrentYear }) => {
-  const today = startOfToday();
-  return (
-    <div className="flex items-center gap-3">
-      <Select.Root value={currentMonth} onValueChange={setCurrentMonth}>
-        <Select.Trigger
-          variant="ghost"
-          data-testid="date-picker-month-trigger"
-        />
-        <Select.Content>
-          {eachMonthOfInterval({
-            start: startOfYear(today),
-            end: endOfYear(today),
-          }).map((month) => (
-            <Select.Item
-              key={month.toString()}
-              value={format(month, "MMM")}
-              data-testid={`date-picker-month-option-${format(month, "MMM")}`}
-            >
-              {format(month, "MMMM")}
-            </Select.Item>
-          ))}
-        </Select.Content>
-      </Select.Root>
-      <Select.Root value={currentYear} onValueChange={setCurrentYear}>
-        <Select.Trigger
-          variant="ghost"
-          data-testid="date-picker-year-trigger"
-        />
-        <Select.Content>
-          {eachYearOfInterval({
-            start: add(startOfYear(today), { years: -30 }),
-            end: add(endOfYear(today), { years: 30 }),
-          }).map((year) => (
-            <Select.Item
-              key={year.toString()}
-              value={format(year, "yyyy")}
-              data-testid={`date-picker-year-option-${format(year, "yyyy")}`}
-            >
-              {format(year, "yyyy")}
-            </Select.Item>
-          ))}
-        </Select.Content>
-      </Select.Root>
-    </div>
-  );
-};
+// const MonthYearSelect: React.FC<{
+//   currentMonth: string;
+//   setCurrentMonth: (month: string) => void;
+//   currentYear: string;
+//   setCurrentYear: (year: string) => void;
+// }> = ({ currentMonth, setCurrentMonth, currentYear, setCurrentYear }) => {
+//   const today = startOfToday();
+//   return (
+//     <div className="flex items-center gap-3">
+//       <Select.Root value={currentMonth} onValueChange={setCurrentMonth}>
+//         <Select.Trigger
+//           variant="ghost"
+//           data-testid="date-picker-month-trigger"
+//         />
+//         <Select.Content>
+//           {eachMonthOfInterval({
+//             start: startOfYear(today),
+//             end: endOfYear(today),
+//           }).map((month) => (
+//             <Select.Item
+//               key={month.toString()}
+//               value={format(month, "MMM")}
+//               data-testid={`date-picker-month-option-${format(month, "MMM")}`}
+//             >
+//               {format(month, "MMMM")}
+//             </Select.Item>
+//           ))}
+//         </Select.Content>
+//       </Select.Root>
+//       <Select.Root value={currentYear} onValueChange={setCurrentYear}>
+//         <Select.Trigger
+//           variant="ghost"
+//           data-testid="date-picker-year-trigger"
+//         />
+//         <Select.Content>
+//           {eachYearOfInterval({
+//             start: add(startOfYear(today), { years: -30 }),
+//             end: add(endOfYear(today), { years: 30 }),
+//           }).map((year) => (
+//             <Select.Item
+//               key={year.toString()}
+//               value={format(year, "yyyy")}
+//               data-testid={`date-picker-year-option-${format(year, "yyyy")}`}
+//             >
+//               {format(year, "yyyy")}
+//             </Select.Item>
+//           ))}
+//         </Select.Content>
+//       </Select.Root>
+//     </div>
+//   );
+// };
 
 const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
   const [currentMonth, setCurrentMonth] = useState<string>(
@@ -190,32 +185,9 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
   return (
     <div className="grid min-w-64 gap-3">
       <header className="mx-3 flex h-10 items-center justify-between border-b">
-        <MonthYearSelect
-          currentMonth={currentMonth.split("-")[0]}
-          setCurrentMonth={(month) => {
-            setCurrentMonth((prev) => {
-              const [, year] = prev.split("-");
-              const newDate = parse(
-                `${month}-${year}`,
-                CURRENT_MONTH_FORMAT,
-                new Date(),
-              );
-              return format(newDate, CURRENT_MONTH_FORMAT);
-            });
-          }}
-          currentYear={currentMonth.split("-")[1]}
-          setCurrentYear={(year) => {
-            setCurrentMonth((prev) => {
-              const [month] = prev.split("-");
-              const newDate = parse(
-                `${month}-${year}`,
-                CURRENT_MONTH_FORMAT,
-                new Date(),
-              );
-              return format(newDate, CURRENT_MONTH_FORMAT);
-            });
-          }}
-        />
+        <Text size="2" weight="medium">
+          {format(firstDayCurrentMonth, "MMMM yyyy")}
+        </Text>
 
         <div className="flex shrink-0 gap-1">
           <Tooltip content="Previous month" side="bottom">
@@ -235,7 +207,6 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
               onClick={() => {
                 const today = startOfToday();
                 setCurrentMonth(format(today, CURRENT_MONTH_FORMAT));
-                setSelectedDate(format(today, ISO_DATE_FORMAT));
               }}
               data-testid="date-picker-today"
             >
