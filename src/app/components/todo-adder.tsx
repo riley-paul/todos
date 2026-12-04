@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useEventListener } from "usehooks-ts";
 import { Button, Spinner, TextArea } from "@radix-ui/themes";
 import { resizeTextArea } from "@/app/lib/utils";
@@ -32,6 +32,8 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
   const {
     createTodoMutation: [createTodo, { loading }],
   } = useTodoMutations();
+
+  const [dueDatePickerOpen, setDueDatePickerOpen] = useState(false);
 
   const { control, handleSubmit, reset } = useForm<Schema>({
     resolver: zodResolver(schema),
@@ -117,8 +119,13 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
           name="dueDate"
           render={({ field }) => (
             <ResponsiveMenu
+              open={dueDatePickerOpen}
+              onOpenChange={setDueDatePickerOpen}
               menuItems={todoDueDateMenuItems({
-                setDueDate: field.onChange,
+                setDueDate: (value) => {
+                  field.onChange(value);
+                  setDueDatePickerOpen(false);
+                },
                 dueDate: field.value,
               })}
             >
