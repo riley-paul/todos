@@ -73,7 +73,7 @@ const DayButton: React.FC<{
   };
 
   const className = cn(
-    "text-2 -m-0.5 p-0.5",
+    "text-2 m-0 p-0 size-7",
     !isCurrentMonth && !isSelected && "opacity-50",
     COL_START_CLASSES[getDay(day)],
   );
@@ -188,7 +188,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
   };
 
   return (
-    <div className="grid min-w-64 gap-4">
+    <div className="grid min-w-64 gap-3">
       <header className="mx-3 flex h-10 items-center justify-between border-b">
         <MonthYearSelect
           currentMonth={currentMonth.split("-")[0]}
@@ -257,7 +257,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
         </div>
       </header>
 
-      <article className="grid gap-4">
+      <article className="grid gap-4 p-1">
         <section className="grid grid-cols-7 text-center">
           {eachDayOfInterval({
             start: startOfWeek(firstDayCurrentMonth),
