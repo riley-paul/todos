@@ -11,9 +11,13 @@ type Props = Dialog.ContentProps & {
   desktopDrawer?: boolean;
 };
 
+// `fill-mode-forwards` keeps the closed state applied after the exit animation
+// ends. Radix's Presence sets this inline, but Tailwind's `important` config
+// overrides it, so without this the element snaps back to full opacity for a
+// frame before unmounting (visible as a full-screen flash from the overlay).
 const overlayClassName = cn(
   "fixed inset-0 bg-[black]/50 backdrop-blur",
-  "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-220 data-[state=open]:duration-220",
+  "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fill-mode-forwards data-[state=closed]:duration-220 data-[state=open]:duration-220",
   "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 );
 
@@ -71,7 +75,7 @@ const ResponsiveDialogContent = React.forwardRef<HTMLDivElement, Props>(
               }}
               className={cn(
                 "bg-panel-solid z-50 flex flex-col gap-6 overflow-hidden border p-6",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-200",
+                "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fill-mode-forwards data-[state=closed]:duration-200 data-[state=open]:duration-200",
                 getClassName(),
                 contentProps.className,
               )}
