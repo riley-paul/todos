@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useAtom } from "jotai/react";
 import type { AlertProps } from "./alert-system.types";
 import { alertSystemAtom } from "./alert-system.store";
@@ -24,21 +24,24 @@ const AlertContent: React.FC<AlertProps> = (props) => {
 const AlertSystem: React.FC = () => {
   const [state, dispatch] = useAtom(alertSystemAtom);
 
+  const [lastData, setLastData] = useState(state.data);
+  if (state.data && state.data !== lastData) setLastData(state.data);
+
   return (
     <Dialog.Root
       open={state.isOpen}
       onOpenChange={(open) => open || dispatch({ type: "close" })}
     >
-      <ResponsiveDialogContent fullHeightDrawer={state.data?.type === "input"}>
-        {state.data && (
+      <ResponsiveDialogContent fullHeightDrawer={lastData?.type === "input"}>
+        {lastData && (
           <React.Fragment>
             <header>
-              <Dialog.Title>{state.data.title}</Dialog.Title>
+              <Dialog.Title>{lastData.title}</Dialog.Title>
               <Dialog.Description color="gray">
-                {state.data.message}
+                {lastData.message}
               </Dialog.Description>
             </header>
-            <AlertContent {...state.data} />
+            <AlertContent {...lastData} />
           </React.Fragment>
         )}
       </ResponsiveDialogContent>
