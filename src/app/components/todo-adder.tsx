@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useEventListener } from "usehooks-ts";
-import { Button, Spinner, TextArea } from "@radix-ui/themes";
+import { Button, Link, Spinner, TextArea } from "@radix-ui/themes";
 import { resizeTextArea } from "@/app/lib/utils";
 import { flushSync } from "react-dom";
 import { z } from "astro/zod";
@@ -129,16 +129,19 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
                 dueDate: field.value,
               })}
             >
-              <Button
-                variant="ghost"
-                color={field.value ? ACCENT_COLOR : "gray"}
+              <Link
+                asChild
                 size="1"
+                color={field.value ? ACCENT_COLOR : "gray"}
+                className="flex items-center gap-1"
               >
-                <ClockIcon className="size-3" />
-                {field.value
-                  ? formatDueDate(getZonedDueDate(field.value))
-                  : "Add due date"}
-              </Button>
+                <button>
+                  <ClockIcon className="size-3" />
+                  {field.value
+                    ? formatDueDate(getZonedDueDate(field.value))
+                    : "Add due date"}
+                </button>
+              </Link>
             </ResponsiveMenu>
           )}
         />
