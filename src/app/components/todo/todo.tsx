@@ -244,7 +244,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
             <div
               onClick={() => setEditingTodoId(todo.id)}
               className={cn(
-                "flex cursor-text items-center",
+                "cursor-text",
                 todo.isCompleted && "line-through opacity-50",
               )}
             >
