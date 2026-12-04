@@ -32,6 +32,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      '@fontsource-variable/radio-canada':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@graphql-typed-document-node/core':
         specifier: ^3.2.0
         version: 3.2.0(graphql@17.1.0)
@@ -1122,6 +1125,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/radio-canada@5.3.0':
+    resolution: {integrity: sha512-fETv8aje0pTyUaTVX792FCS7SV+QmNpJGpbf4atw8yD49AUhKWhp4qtYnOdYTkn4Cf5Cf/WvX5JU8+wyF1Ey0A==}
 
   '@graphql-codegen/add@8.0.0':
     resolution: {integrity: sha512-V6P890QPPvafeKM+uU+3u4NAqpGmtcWE5tHYl7KPjvlUKul4g5Ou4uKvTrlVchM3aR2E4LgX4dR7K9lPxDJntQ==}
@@ -7291,6 +7297,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/radio-canada@5.3.0': {}
 
   '@graphql-codegen/add@8.0.0(graphql@17.1.0)':
     dependencies:

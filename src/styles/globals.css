@@ -31,9 +31,7 @@
 @import "radix-themes-tw";
 
 .radix-themes {
-  --default-font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --default-font-family: "Radio Canada Variable", sans-serif;
   --cursor-button: pointer;
   --cursor-checkbox: pointer;
   --cursor-disabled: default;
@@ -47,11 +45,7 @@
 
 body {
   background-color: var(--background);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: "Radio Canada Variable", sans-serif;
 }
 
 code {
