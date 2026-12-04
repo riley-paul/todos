@@ -123,7 +123,6 @@ const TodoCheckbox: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
     <VerticalSpacingContainer>
       <Checkbox
         size="3"
-        className="size-7"
         variant="soft"
         checked={todo.isCompleted}
         onCheckedChange={(value) => {
@@ -233,7 +232,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       className={cn(
         (isHighlighted || isEditing) && "bg-accent-3",
         "xs:hover:bg-accent-3 transition-colors ease-in",
-        "rounded-3 -mx-3 flex min-h-11 items-center px-3 py-1",
+        "rounded-3 -mx-3 flex min-h-11 items-center px-3 py-1.5",
       )}
     >
       {isEditing ? (
