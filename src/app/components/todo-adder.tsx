@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { useEventListener } from "usehooks-ts";
-import { Button, Dialog, Popover, Spinner, TextArea } from "@radix-ui/themes";
+import { Button, Spinner, TextArea } from "@radix-ui/themes";
 import { resizeTextArea } from "@/app/lib/utils";
 import { flushSync } from "react-dom";
 import { z } from "astro/zod";
@@ -8,14 +8,13 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ClockIcon, PlusIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { type DueDateInput, type ListFullFragment } from "@/app/gql.gen";
+import { type ListFullFragment } from "@/app/gql.gen";
 import useTodoMutations from "../hooks/mutations/use-todo-mutations";
 import useMergeRefs from "../hooks/use-merge-refs";
-import TodoDueDateSelector from "./todo-due-date-selector";
 import { formatDueDate, getZonedDueDate } from "../lib/due-date.utils";
-import { useIsMobile } from "../hooks/use-is-mobile";
-import ResponsiveDialogContent from "./ui/responsive-dialog-content";
 import { ACCENT_COLOR } from "@/lib/constants";
+import ResponsiveMenu from "./ui/menu/responsive-menu";
+import { todoDueDateMenuItems } from "./todo-due-date-selector";
 
 const schema = z.object({
   text: z.string().nonempty("Todo text cannot be empty"),
@@ -28,24 +27,6 @@ const schema = z.object({
     .nullable(),
 });
 type Schema = z.infer<typeof schema>;
-
-const DueDateSelectorTrigger = React.forwardRef<
-  HTMLButtonElement,
-  { dueDate: DueDateInput | null }
->(({ dueDate, ...props }, ref) => {
-  return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      color={dueDate ? ACCENT_COLOR : "gray"}
-      size="1"
-      {...props}
-    >
-      <ClockIcon className="size-3" />
-      {dueDate ? formatDueDate(getZonedDueDate(dueDate)) : "Add due date"}
-    </Button>
-  );
-});
 
 const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
   const {
@@ -83,9 +64,6 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
   );
 
   useHotkey("L", () => inputRef.current?.focus(), { ignoreInputs: true });
-
-  const isMobile = useIsMobile();
-  const [dueDatePickerOpen, setDueDatePickerOpen] = useState(false);
 
   return (
     <form onSubmit={onSubmit} className="grid gap-2">
@@ -137,59 +115,25 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
         <Controller
           control={control}
           name="dueDate"
-          render={({ field }) => {
-            if (isMobile) {
-              return (
-                <Dialog.Root
-                  open={dueDatePickerOpen}
-                  onOpenChange={setDueDatePickerOpen}
-                >
-                  <Dialog.Trigger>
-                    <DueDateSelectorTrigger dueDate={field.value} />
-                  </Dialog.Trigger>
-                  <ResponsiveDialogContent
-                    hideCloseButton
-                    onCloseAutoFocus={() => inputRef.current?.focus()}
-                  >
-                    <TodoDueDateSelector
-                      dueDate={field.value}
-                      setDueDate={(value) => {
-                        field.onChange(value);
-                        setDueDatePickerOpen(false);
-                      }}
-                    />
-                  </ResponsiveDialogContent>
-                </Dialog.Root>
-              );
-            }
-
-            return (
-              <Popover.Root
-                open={dueDatePickerOpen}
-                onOpenChange={setDueDatePickerOpen}
+          render={({ field }) => (
+            <ResponsiveMenu
+              menuItems={todoDueDateMenuItems({
+                setDueDate: field.onChange,
+                dueDate: field.value,
+              })}
+            >
+              <Button
+                variant="ghost"
+                color={field.value ? ACCENT_COLOR : "gray"}
+                size="1"
               >
-                <Popover.Trigger>
-                  <DueDateSelectorTrigger dueDate={field.value} />
-                </Popover.Trigger>
-                <Popover.Content
-                  align="start"
-                  className="w-xs"
-                  onCloseAutoFocus={(e) => {
-                    e.preventDefault();
-                    inputRef.current?.focus();
-                  }}
-                >
-                  <TodoDueDateSelector
-                    dueDate={field.value}
-                    setDueDate={(value) => {
-                      field.onChange(value);
-                      setDueDatePickerOpen(false);
-                    }}
-                  />
-                </Popover.Content>
-              </Popover.Root>
-            );
-          }}
+                <ClockIcon className="size-3" />
+                {field.value
+                  ? formatDueDate(getZonedDueDate(field.value))
+                  : "Add due date"}
+              </Button>
+            </ResponsiveMenu>
+          )}
         />
       </div>
     </form>

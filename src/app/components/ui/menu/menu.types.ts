@@ -27,13 +27,13 @@ export type MenuItem =
   | ({
       type: "parent";
       menuItems: MenuItem[];
-      children?: React.ReactNode;
     } & BaseMenuItem)
   | {
       type: "separator";
       hide?: boolean;
     }
   | {
+      key: string;
       type: "custom";
       component: React.ReactNode;
       hide?: boolean;

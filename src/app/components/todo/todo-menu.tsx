@@ -1,5 +1,5 @@
 import { IconButton } from "@radix-ui/themes";
-import React, { useState } from "react";
+import React from "react";
 import {
   ClockIcon,
   CornerDownRightIcon,
@@ -19,14 +19,12 @@ import {
 } from "@/app/gql.gen";
 import { useSuspenseQuery } from "@apollo/client/react";
 import useTodoMutations from "@/app/hooks/mutations/use-todo-mutations";
-import TodoDueDateSelector from "../todo-due-date-selector";
 import { toast } from "sonner";
+import { todoDueDateMenuItems } from "../todo-due-date-selector";
 
 const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const todoId = todo.id;
   const { listId } = useParams({ strict: false });
-
-  const [open, setOpen] = useState(false);
 
   const {
     deleteTodoMutation: [deleteTodo],
@@ -115,25 +113,21 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       key: "due-date",
       text: "Due date",
       icon: <ClockIcon className="size-4 opacity-70" />,
-      menuItems: [],
-      children: (
-        <TodoDueDateSelector
-          dueDate={todo.dueDate}
-          setDueDate={(dueDate) => {
-            updateTodo({
-              variables: { todoId, input: { dueDate } },
-              onCompleted: () => {
-                if (dueDate) {
-                  toast.success("Due date updated");
-                } else {
-                  toast.success("Due date removed");
-                }
-              },
-            });
-            setOpen(false);
-          }}
-        />
-      ),
+      menuItems: todoDueDateMenuItems({
+        dueDate: todo.dueDate,
+        setDueDate: (dueDate) => {
+          updateTodo({
+            variables: { todoId, input: { dueDate } },
+            onCompleted: () => {
+              if (dueDate) {
+                toast.success("Due date updated");
+              } else {
+                toast.success("Due date removed");
+              }
+            },
+          });
+        },
+      }),
     },
     {
       type: "separator",
@@ -150,8 +144,6 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
 
   return (
     <ResponsiveMenu
-      open={open}
-      onOpenChange={setOpen}
       menuItems={menuItems}
       dropdownProps={{ className: "min-w-48", align: "end" }}
     >

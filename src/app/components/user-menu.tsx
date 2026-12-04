@@ -12,6 +12,7 @@ import UserBubble from "./ui/user/user-bubble";
 const UserMenu: React.FC<{ user: UserSelect }> = ({ user }) => {
   const menuItems: MenuItem[] = [
     {
+      key: "user-info",
       type: "custom",
       component: (
         <header key="user-info" className="p-2">

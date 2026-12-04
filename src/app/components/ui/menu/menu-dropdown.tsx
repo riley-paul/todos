@@ -65,11 +65,7 @@ const MenuDropdown: React.FC<Props> = ({ menuItems }) => {
                 <span className="w-full">{item.text}</span>
               </DropdownMenu.SubTrigger>
               <DropdownMenu.SubContent>
-                {item.children ? (
-                  <div className="min-w-xs p-2">{item.children}</div>
-                ) : (
-                  <MenuDropdown menuItems={item.menuItems} />
-                )}
+                <MenuDropdown menuItems={item.menuItems} />
               </DropdownMenu.SubContent>
             </DropdownMenu.Sub>
           );

@@ -1,26 +1,22 @@
-import { Button } from "@radix-ui/themes";
-import React from "react";
 import type { DueDateInput } from "../gql.gen";
 import DatePicker from "./date-picker/date-picker";
 
 import { format, startOfToday } from "date-fns";
-import { useIsMobile } from "../hooks/use-is-mobile";
-import { cn } from "../lib/utils";
+import type { MenuItem } from "./ui/menu/menu.types";
 
 type Props = {
   dueDate: DueDateInput | null;
   setDueDate: (dueDate: DueDateInput | null) => void;
 };
 
-const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
-  const isMobile = useIsMobile();
-  return (
-    <div
-      className={cn(
-        "flex flex-col justify-between gap-8",
-        isMobile && "min-h-[70vh]",
-      )}
-    >
+export const todoDueDateMenuItems = ({
+  dueDate,
+  setDueDate,
+}: Props): MenuItem[] => [
+  {
+    key: "due-date-picker",
+    type: "custom",
+    component: (
       <DatePicker
         selectedDate={dueDate?.date ?? null}
         setSelectedDate={(date) =>
@@ -31,33 +27,25 @@ const TodoDueDateSelector: React.FC<Props> = ({ dueDate, setDueDate }) => {
           })
         }
       />
-      <footer className="grid gap-2">
-        <Button
-          variant="soft"
-          size={isMobile ? "3" : "2"}
-          color="gray"
-          disabled={!dueDate}
-          onClick={() => setDueDate(null)}
-        >
-          Clear due date
-        </Button>
-        <Button
-          disabled={dueDate?.date === format(startOfToday(), "yyyy-MM-dd")}
-          variant="soft"
-          size={isMobile ? "3" : "2"}
-          onClick={() =>
-            setDueDate({
-              date: format(startOfToday(), "yyyy-MM-dd"),
-              time: dueDate?.time ?? null,
-              timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            })
-          }
-        >
-          Set to today
-        </Button>
-      </footer>
-    </div>
-  );
-};
-
-export default TodoDueDateSelector;
+    ),
+  },
+  {
+    key: "clear-due-date",
+    type: "item",
+    text: "Clear due date",
+    onClick: () => setDueDate(null),
+    disabled: !dueDate,
+  },
+  {
+    key: "set-today",
+    type: "item",
+    text: "Set to today",
+    onClick: () =>
+      setDueDate({
+        date: format(startOfToday(), "yyyy-MM-dd"),
+        time: dueDate?.time ?? null,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    disabled: dueDate?.date === format(startOfToday(), "yyyy-MM-dd"),
+  },
+];
