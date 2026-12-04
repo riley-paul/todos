@@ -17,22 +17,25 @@ import {
   startOfWeek,
   startOfYear,
 } from "date-fns";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, DotIcon } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import {
   IconButton,
   Select,
-  Separator,
   Text,
+  Tooltip,
   type ButtonProps,
+  type IconButtonProps,
 } from "@radix-ui/themes";
 import { ACCENT_COLOR } from "@/lib/constants";
-import { useIsMobile } from "@/app/hooks/use-is-mobile";
+
+type Size = "sm" | "lg";
 
 type Props = {
   /** ISO calendar date, e.g. "2026-12-02". */
   selectedDate: string | null;
   setSelectedDate: (date: string) => void;
+  size?: Size;
 };
 
 const ISO_DATE_FORMAT = "yyyy-MM-dd";
@@ -70,27 +73,29 @@ const DayButton: React.FC<{
   };
 
   const className = cn(
-    "mx-auto my-0 size-8 p-0",
+    "text-2 -m-0.5 p-0.5",
     !isCurrentMonth && !isSelected && "opacity-50",
     COL_START_CLASSES[getDay(day)],
   );
 
   return (
-    <IconButton
-      variant={getVariant()}
-      color={getColor()}
-      highContrast={!isSelected && !isTodayDate}
-      size="2"
-      type="button"
-      radius="full"
-      aria-pressed={isSelected}
-      aria-label={format(day, "do MMMM yyyy")}
-      data-testid={`day-${isoDay}`}
-      className={className}
-      onClick={() => onClick(isoDay)}
-    >
-      <time dateTime={isoDay}>{format(day, "d")}</time>
-    </IconButton>
+    <div className="flex w-full items-center justify-center">
+      <IconButton
+        variant={getVariant()}
+        color={getColor()}
+        highContrast={!isSelected && !isTodayDate}
+        size="1"
+        type="button"
+        radius="full"
+        aria-pressed={isSelected}
+        aria-label={format(day, "do MMMM yyyy")}
+        data-testid={`day-${isoDay}`}
+        className={className}
+        onClick={() => onClick(isoDay)}
+      >
+        <time dateTime={isoDay}>{format(day, "d")}</time>
+      </IconButton>
+    </div>
   );
 };
 
@@ -101,14 +106,9 @@ const MonthYearSelect: React.FC<{
   setCurrentYear: (year: string) => void;
 }> = ({ currentMonth, setCurrentMonth, currentYear, setCurrentYear }) => {
   const today = startOfToday();
-  const isMobile = useIsMobile();
   return (
     <div className="flex items-center gap-3">
-      <Select.Root
-        size={isMobile ? "3" : "2"}
-        value={currentMonth}
-        onValueChange={setCurrentMonth}
-      >
+      <Select.Root value={currentMonth} onValueChange={setCurrentMonth}>
         <Select.Trigger
           variant="ghost"
           data-testid="date-picker-month-trigger"
@@ -128,11 +128,7 @@ const MonthYearSelect: React.FC<{
           ))}
         </Select.Content>
       </Select.Root>
-      <Select.Root
-        size={isMobile ? "3" : "2"}
-        value={currentYear}
-        onValueChange={setCurrentYear}
-      >
+      <Select.Root value={currentYear} onValueChange={setCurrentYear}>
         <Select.Trigger
           variant="ghost"
           data-testid="date-picker-year-trigger"
@@ -184,21 +180,16 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
     setCurrentMonth(format(firstDayNextMonth, CURRENT_MONTH_FORMAT));
   }
 
-  return (
-    <div className="grid gap-4">
-      <header className="flex items-center justify-between px-4">
-        <IconButton
-          variant="ghost"
-          color="gray"
-          size="2"
-          type="button"
-          onClick={previousMonth}
-          data-testid="date-picker-previous-month"
-        >
-          <span className="sr-only">Previous month</span>
-          <ChevronLeftIcon className="size-5" aria-hidden="true" />
-        </IconButton>
+  const iconButtonProps: IconButtonProps = {
+    variant: "ghost",
+    color: "gray",
+    size: "1",
+    type: "button",
+  };
 
+  return (
+    <div className="grid min-w-64 gap-4">
+      <header className="mx-3 flex h-10 items-center justify-between border-b">
         <MonthYearSelect
           currentMonth={currentMonth.split("-")[0]}
           setCurrentMonth={(month) => {
@@ -226,22 +217,45 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
           }}
         />
 
-        <IconButton
-          variant="ghost"
-          color="gray"
-          size="2"
-          type="button"
-          onClick={nextMonth}
-          data-testid="date-picker-next-month"
-        >
-          <span className="sr-only">Next month</span>
-          <ChevronRightIcon className="size-5" aria-hidden="true" />
-        </IconButton>
-      </header>
+        <div className="flex shrink-0 gap-1">
+          <Tooltip content="Previous month" side="bottom">
+            <IconButton
+              {...iconButtonProps}
+              onClick={previousMonth}
+              data-testid="date-picker-previous-month"
+            >
+              <span className="sr-only">Previous month</span>
+              <ChevronLeftIcon className="size-4" />
+            </IconButton>
+          </Tooltip>
 
-      <div className="px-2 pb-2">
-        <Separator size="4" />
-      </div>
+          <Tooltip content="Today" side="bottom">
+            <IconButton
+              {...iconButtonProps}
+              onClick={() => {
+                const today = startOfToday();
+                setCurrentMonth(format(today, CURRENT_MONTH_FORMAT));
+                setSelectedDate(format(today, ISO_DATE_FORMAT));
+              }}
+              data-testid="date-picker-today"
+            >
+              <span className="sr-only">Today</span>
+              <DotIcon className="size-4" />
+            </IconButton>
+          </Tooltip>
+
+          <Tooltip content="Next month" side="bottom">
+            <IconButton
+              {...iconButtonProps}
+              onClick={nextMonth}
+              data-testid="date-picker-next-month"
+            >
+              <span className="sr-only">Next month</span>
+              <ChevronRightIcon className="size-4" />
+            </IconButton>
+          </Tooltip>
+        </div>
+      </header>
 
       <article className="grid gap-4">
         <section className="grid grid-cols-7 text-center">
@@ -250,12 +264,12 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
             end: endOfWeek(firstDayCurrentMonth),
           }).map((day) => (
             <Text key={day.toString()} color="gray" size="1">
-              {format(day, "EEE")}
+              {format(day, "EEEEEE")}
             </Text>
           ))}
         </section>
 
-        <section className="grid grid-cols-7 gap-y-4">
+        <section className="grid grid-cols-7 gap-y-3">
           {days.map((day) => (
             <DayButton
               key={day.toString()}

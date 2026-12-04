@@ -1,8 +1,6 @@
 import type { DueDateInput } from "../gql.gen";
-import DatePicker from "./date-picker/date-picker";
-
-import { format, startOfToday } from "date-fns";
 import type { MenuItem } from "./ui/menu/menu.types";
+import DatePicker from "./date-picker/date-picker";
 
 type Props = {
   dueDate: DueDateInput | null;
@@ -30,22 +28,13 @@ export const todoDueDateMenuItems = ({
     ),
   },
   {
+    type: "separator",
+  },
+  {
     key: "clear-due-date",
     type: "item",
     text: "Clear due date",
     onClick: () => setDueDate(null),
     disabled: !dueDate,
-  },
-  {
-    key: "set-today",
-    type: "item",
-    text: "Set to today",
-    onClick: () =>
-      setDueDate({
-        date: format(startOfToday(), "yyyy-MM-dd"),
-        time: dueDate?.time ?? null,
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      }),
-    disabled: dueDate?.date === format(startOfToday(), "yyyy-MM-dd"),
   },
 ];
