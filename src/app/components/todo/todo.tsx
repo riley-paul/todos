@@ -25,40 +25,69 @@ import {
   getIsDueDateOverdue,
   getZonedDueDate,
 } from "@/app/lib/due-date.utils";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "astro/zod";
+import useMergeRefs from "@/app/hooks/use-merge-refs";
+import { toast } from "sonner";
 
 const TodoForm: React.FC<{
-  initialValue: string;
-  handleSubmit: (value: string) => void;
-}> = ({ initialValue, handleSubmit }) => {
-  const [value, setValue] = React.useState(initialValue);
-  const ref = React.useRef<HTMLTextAreaElement>(null);
+  todo: TodoFragment;
+  closeForm: () => void;
+}> = ({ todo, closeForm }) => {
+  const {
+    updateTodoMutation: [updateTodo],
+  } = useTodoMutations();
+
+  const { handleSubmit, register } = useForm({
+    defaultValues: { text: todo.text },
+    resolver: zodResolver(
+      z.object({ text: z.string().trim().min(1).max(256) }),
+    ),
+  });
+
+  const textRegister = register("text");
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  const textAreaRef = useMergeRefs(ref, textRegister.ref);
 
   useEventListener("resize", () => {
     resizeTextArea(ref.current);
   });
 
-  React.useEffect(() => {
+  useHotkey("Escape", closeForm, { conflictBehavior: "allow" });
+
+  useEffect(() => {
     resizeTextArea(ref.current);
     ref.current?.focus();
   }, []);
 
+  const onSubmit = handleSubmit(
+    ({ text }) => {
+      updateTodo({
+        variables: { todoId: todo.id, input: { text } },
+        optimisticResponse: { updateTodo: { ...todo, text } },
+      });
+      closeForm();
+    },
+    (errors) => {
+      toast.error("Failed to update todo", {
+        description: errors.text?.message ?? "Please try again",
+      });
+    },
+  );
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        handleSubmit(value);
-      }}
-      className="flex w-full items-center gap-2"
-    >
+    <form onSubmit={onSubmit} className="flex w-full items-center gap-2">
       <TextArea
-        ref={ref}
+        {...textRegister}
+        ref={textAreaRef}
         size="2"
-        value={value}
         autoFocus
         rows={1}
         className="min-h-min flex-1"
         onChange={(e) => {
-          setValue(e.target.value);
+          textRegister.onChange(e);
           resizeTextArea(e.target);
         }}
         onFocus={(e) => {
@@ -66,16 +95,12 @@ const TodoForm: React.FC<{
           resizeTextArea(e.target);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            handleSubmit(value);
-          }
+          if (e.key === "Enter") onSubmit(e);
         }}
       />
       <IconButton
         variant="soft"
         type="submit"
-        onClick={() => handleSubmit(value)}
         className="h-auto w-10 self-stretch"
       >
         <SaveIcon className="size-5" />
@@ -175,10 +200,6 @@ const TodoAuthorBubble: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
 };
 
 const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
-  const {
-    updateTodoMutation: [updateTodo],
-  } = useTodoMutations();
-
   const navigate = useNavigate();
 
   const [editingTodoId, setEditingTodoId] = useAtom(editingTodoIdAtom);
@@ -218,16 +239,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       )}
     >
       {isEditing ? (
-        <TodoForm
-          initialValue={todo.text}
-          handleSubmit={(text) => {
-            updateTodo({
-              variables: { todoId: todo.id, input: { text } },
-              optimisticResponse: { updateTodo: { ...todo, text } },
-            });
-            setEditingTodoId(null);
-          }}
-        />
+        <TodoForm todo={todo} closeForm={() => setEditingTodoId(null)} />
       ) : (
         <>
           <TodoCheckbox todo={todo} />
