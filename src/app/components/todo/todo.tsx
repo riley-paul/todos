@@ -55,8 +55,6 @@ const TodoForm: React.FC<{
     resizeTextArea(ref.current);
   });
 
-  useHotkey("Escape", closeForm, { conflictBehavior: "allow" });
-
   useEffect(() => {
     resizeTextArea(ref.current);
     ref.current?.focus();
@@ -101,7 +99,7 @@ const TodoForm: React.FC<{
       <IconButton
         variant="soft"
         type="submit"
-        className="h-auto w-10 self-stretch"
+        className="h-auto w-12 self-stretch"
       >
         <SaveIcon className="size-5" />
       </IconButton>
@@ -112,7 +110,7 @@ const TodoForm: React.FC<{
 const VerticalSpacingContainer: React.FC<React.PropsWithChildren> = ({
   children,
 }) => (
-  <div className="flex h-7 shrink-0 items-center justify-center">
+  <div className="flex h-lh shrink-0 items-center justify-center">
     {children}
   </div>
 );
@@ -235,28 +233,23 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       className={cn(
         (isHighlighted || isEditing) && "bg-accent-3",
         "xs:hover:bg-accent-3 transition-colors ease-in",
-        "rounded-3 -mx-3 flex items-start gap-2 px-3 py-1.5",
+        "rounded-3 -mx-3 flex min-h-11 items-center px-3 py-1",
       )}
     >
       {isEditing ? (
         <TodoForm todo={todo} closeForm={() => setEditingTodoId(null)} />
       ) : (
-        <>
+        <div className="text-2 flex grow items-start gap-2 leading-relaxed">
           <TodoCheckbox todo={todo} />
           <div className="grid grow gap-1">
             <div
               onClick={() => setEditingTodoId(todo.id)}
-              className="flex items-center pt-0.5"
+              className={cn(
+                "flex cursor-text items-center",
+                todo.isCompleted && "line-through opacity-50",
+              )}
             >
-              <Text
-                size="2"
-                className={cn(
-                  todo.isCompleted && "line-through opacity-50",
-                  "leading-relaxed",
-                )}
-              >
-                <TextWithLinks text={todo.text} />
-              </Text>
+              <TextWithLinks text={todo.text} />
             </div>
             <footer className="flex items-center gap-3 empty:hidden">
               <TodoDueDateBadge todo={todo} />
@@ -267,7 +260,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
           <VerticalSpacingContainer>
             <TodoMenu todo={todo} />
           </VerticalSpacingContainer>
-        </>
+        </div>
       )}
     </div>
   );
