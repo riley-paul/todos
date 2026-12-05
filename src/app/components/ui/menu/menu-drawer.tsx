@@ -24,7 +24,7 @@ const MenuDialog: React.FC<Props> = ({ menuItems }) => {
     .map((item, index) => {
       switch (item.type) {
         case "custom":
-          return item.component;
+          return <div className="-mx-3">{item.component}</div>;
         case "separator":
           return (
             <Separator key={`sep-${index}`} size="4" className="my-2 w-auto" />

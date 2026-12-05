@@ -23,6 +23,7 @@ import {
   type IconButtonProps,
 } from "@radix-ui/themes";
 import { ACCENT_COLOR } from "@/lib/constants";
+import { useIsMobile } from "@/app/hooks/use-is-mobile";
 
 type Size = "sm" | "lg";
 
@@ -51,6 +52,8 @@ const DayButton: React.FC<{
   firstDayCurrentMonth: Date;
   onClick: (day: string) => void;
 }> = ({ day, selectedDay, firstDayCurrentMonth, onClick }) => {
+  const isMobile = useIsMobile();
+
   const isoDay = format(day, ISO_DATE_FORMAT);
   const isSelected = isoDay === selectedDay;
   const isCurrentMonth = isSameMonth(day, firstDayCurrentMonth);
@@ -69,6 +72,7 @@ const DayButton: React.FC<{
 
   const className = cn(
     "text-2 m-0 p-0 size-7",
+    isMobile && "size-10 text-3",
     !isCurrentMonth && !isSelected && "opacity-50",
     COL_START_CLASSES[getDay(day)],
   );
@@ -79,7 +83,7 @@ const DayButton: React.FC<{
         variant={getVariant()}
         color={getColor()}
         highContrast={!isSelected && !isTodayDate}
-        size="1"
+        size={isMobile ? "2" : "1"}
         type="button"
         radius="full"
         aria-pressed={isSelected}
@@ -148,6 +152,8 @@ const DayButton: React.FC<{
 // };
 
 const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
+  const isMobile = useIsMobile();
+
   const [currentMonth, setCurrentMonth] = useState<string>(
     format(
       selectedDate ? startOfDay(selectedDate) : startOfToday(),
@@ -178,18 +184,25 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
   const iconButtonProps: IconButtonProps = {
     variant: "ghost",
     color: "gray",
-    size: "1",
+    size: isMobile ? "2" : "1",
     type: "button",
   };
 
+  const iconClassName = cn("size-4", isMobile && "size-5");
+
   return (
     <div className="grid min-w-64 gap-3">
-      <header className="mx-3 flex h-10 items-center justify-between border-b">
-        <Text size="2" weight="medium">
+      <header
+        className={cn(
+          "mx-3 flex items-center justify-between border-b py-2",
+          isMobile && "py-4",
+        )}
+      >
+        <Text size={isMobile ? "3" : "2"} weight="medium">
           {format(firstDayCurrentMonth, "MMMM yyyy")}
         </Text>
 
-        <div className="flex shrink-0 gap-1">
+        <div className={cn("flex shrink-0 gap-1", isMobile && "gap-3")}>
           <Tooltip content="Previous month" side="bottom">
             <IconButton
               {...iconButtonProps}
@@ -197,7 +210,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
               data-testid="date-picker-previous-month"
             >
               <span className="sr-only">Previous month</span>
-              <ChevronLeftIcon className="size-4" />
+              <ChevronLeftIcon className={iconClassName} />
             </IconButton>
           </Tooltip>
 
@@ -211,7 +224,7 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
               data-testid="date-picker-today"
             >
               <span className="sr-only">Today</span>
-              <DotIcon className="size-4" />
+              <DotIcon className={iconClassName} />
             </IconButton>
           </Tooltip>
 
@@ -222,19 +235,19 @@ const DatePicker: React.FC<Props> = ({ selectedDate, setSelectedDate }) => {
               data-testid="date-picker-next-month"
             >
               <span className="sr-only">Next month</span>
-              <ChevronRightIcon className="size-4" />
+              <ChevronRightIcon className={iconClassName} />
             </IconButton>
           </Tooltip>
         </div>
       </header>
 
-      <article className="grid gap-4 p-1">
+      <article className={cn("grid gap-4 p-1", isMobile && "gap-5 py-4")}>
         <section className="grid grid-cols-7 text-center">
           {eachDayOfInterval({
             start: startOfWeek(firstDayCurrentMonth),
             end: endOfWeek(firstDayCurrentMonth),
           }).map((day) => (
-            <Text key={day.toString()} color="gray" size="1">
+            <Text key={day.toString()} color="gray" size={isMobile ? "2" : "1"}>
               {format(day, "EEEEEE")}
             </Text>
           ))}
