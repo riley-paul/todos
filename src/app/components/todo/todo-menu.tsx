@@ -17,7 +17,7 @@ import {
   type ListFullFragment,
   type TodoFragment,
 } from "@/app/gql.gen";
-import { useSuspenseQuery } from "@apollo/client/react";
+import { useQuery } from "@apollo/client/react";
 import useTodoMutations from "@/app/hooks/mutations/use-todo-mutations";
 import { toast } from "sonner";
 import { todoDueDateMenuItems } from "../todo-due-date-selector";
@@ -33,9 +33,7 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
     updateTodoMutation: [updateTodo],
   } = useTodoMutations();
 
-  const {
-    data: { lists = [] },
-  } = useSuspenseQuery(GetListsForChipsDocument);
+  const { data: { lists = [] } = {} } = useQuery(GetListsForChipsDocument);
 
   const [_, setEditingTodoId] = useAtom(editingTodoIdAtom);
 

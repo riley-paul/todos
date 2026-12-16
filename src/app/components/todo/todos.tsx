@@ -8,12 +8,8 @@ import DeleteCompletedTodosButton from "./footer-buttons/delete-completed-todos-
 import UncheckAllTodosButton from "./footer-buttons/uncheck-all-todos-button";
 
 import NoTodosScreen from "../screens/no-todos";
-import {
-  GetMeDocument,
-  type ListFullFragment,
-  type TodoFragment,
-} from "@/app/gql.gen";
-import { useSuspenseQuery } from "@apollo/client/react";
+import { type ListFullFragment, type TodoFragment } from "@/app/gql.gen";
+import useCurrentUser from "@/app/hooks/use-current-user";
 
 const CompletedTodosActions: React.FC<{ listId: string }> = ({ listId }) => (
   <div className="flex items-center justify-end gap-4">
@@ -68,10 +64,7 @@ type Props = {
 
 const Todos: React.FC<Props> = ({ list }) => {
   const { todos } = list;
-  const {
-    data: { me },
-  } = useSuspenseQuery(GetMeDocument);
-
+  const me = useCurrentUser();
   const completedTodos = todos.filter(({ isCompleted }) => isCompleted);
   const notCompletedTodos = todos.filter(({ isCompleted }) => !isCompleted);
 

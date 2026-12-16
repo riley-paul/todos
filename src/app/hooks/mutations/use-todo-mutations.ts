@@ -2,7 +2,6 @@ import {
   CreateTodoDocument,
   DeleteCompletedTodosDocument,
   DeleteTodoDocument,
-  GetMeDocument,
   UncheckCompletedTodosDocument,
   UpdateTodoDocument,
   type DueDateInput,
@@ -14,11 +13,8 @@ import {
   readTodoFromCache,
   removeNullish,
 } from "@/app/graphql/utils";
-import {
-  useApolloClient,
-  useMutation,
-  useSuspenseQuery,
-} from "@apollo/client/react";
+import { useApolloClient, useMutation } from "@apollo/client/react";
+import useCurrentUser from "../use-current-user";
 
 function toOptimisticDueDate(dueDate: DueDateInput | null | undefined):
   | (NonNullable<TodoFragment["dueDate"]> & {
@@ -39,10 +35,7 @@ function toOptimisticDueDate(dueDate: DueDateInput | null | undefined):
 export default function useTodoMutations() {
   const client = useApolloClient();
 
-  const {
-    data: { me },
-  } = useSuspenseQuery(GetMeDocument);
-
+  const me = useCurrentUser();
   const createTodoMutation = useMutation(CreateTodoDocument, {
     optimisticResponse: ({ input: { text, listId, dueDate } }, { IGNORE }) => {
       const existingList = readListFromCache(client.cache, listId);

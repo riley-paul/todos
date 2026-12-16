@@ -12,16 +12,9 @@ import { useAtom } from "jotai";
 import { themeAtom } from "../hooks/use-theme";
 import { alertSystemAtom } from "../components/alert-system/alert-system.store";
 import { Trash2Icon } from "lucide-react";
-import {
-  useApolloClient,
-  useMutation,
-  useSuspenseQuery,
-} from "@apollo/client/react";
-import {
-  DeleteUserDocument,
-  GetMeDocument,
-  UpdateUserDocument,
-} from "../gql.gen";
+import { useApolloClient, useMutation } from "@apollo/client/react";
+import { DeleteUserDocument, UpdateUserDocument } from "../gql.gen";
+import useCurrentUser from "../hooks/use-current-user";
 
 export const Route = createFileRoute("/settings")({
   component: RouteComponent,
@@ -99,7 +92,7 @@ const ThemeSetting: React.FC = () => {
 };
 
 const GroupCompletedSetting: React.FC = () => {
-  const { data: { me: settings } = {} } = useSuspenseQuery(GetMeDocument);
+  const settings = useCurrentUser();
   const [updateUserSettings] = useMutation(UpdateUserDocument, {
     optimisticResponse: (variables, { IGNORE }) => {
       if (!settings) return IGNORE;
