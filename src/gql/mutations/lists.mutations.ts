@@ -142,6 +142,7 @@ builder.mutationFields((t) => ({
       const memberListIds = listIds.filter((id) => userLists.has(id));
       if (!memberListIds.length) return [];
 
+      notifyOtherListUsers(ctx, memberListIds);
       return db.query.List.findMany(
         query({ where: { id: { in: memberListIds } } }),
       );
