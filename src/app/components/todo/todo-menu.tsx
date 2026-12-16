@@ -6,6 +6,7 @@ import {
   DeleteIcon,
   Edit2Icon,
   EllipsisIcon,
+  Link2Icon,
 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
 import { useAtom } from "jotai";
@@ -21,6 +22,8 @@ import { useQuery } from "@apollo/client/react";
 import useTodoMutations from "@/app/hooks/mutations/use-todo-mutations";
 import { toast } from "sonner";
 import { todoDueDateMenuItems } from "../todo-due-date-selector";
+import { useCopyToClipboard } from "usehooks-ts";
+import { getTodoUrl } from "@/lib/constants";
 
 const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const todoId = todo.id;
@@ -36,6 +39,7 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const { data: { lists = [] } = {} } = useQuery(GetListsForChipsDocument);
 
   const [_, setEditingTodoId] = useAtom(editingTodoIdAtom);
+  const [, copyToClipboard] = useCopyToClipboard();
 
   const handleMove = (targetListId: string) => {
     updateTodo({
@@ -129,6 +133,20 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
           });
         },
       }),
+    },
+    {
+      type: "separator",
+    },
+    {
+      type: "item",
+      key: "copy-link",
+      text: "Copy link",
+      icon: <Link2Icon className="size-4 opacity-70" />,
+      onClick: () => {
+        const link = getTodoUrl(todo);
+        copyToClipboard(link);
+        toast.success("Link copied to clipboard", { description: link });
+      },
     },
     {
       type: "separator",

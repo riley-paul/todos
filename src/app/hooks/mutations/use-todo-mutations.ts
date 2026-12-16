@@ -54,6 +54,7 @@ export default function useTodoMutations() {
               isCompleted: false,
               isAuthor: true,
               author: me,
+              listId,
               list: existingList,
               dueDate: toOptimisticDueDate(dueDate),
             },

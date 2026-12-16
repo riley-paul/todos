@@ -28,6 +28,7 @@ builder.drizzleObject("Todo", {
   name: "TodoObjectType",
   fields: (t) => ({
     id: t.exposeID("id"),
+    listId: t.exposeID("listId"),
     text: t.exposeString("text"),
     isCompleted: t.exposeBoolean("isCompleted"),
     isAuthor: t.boolean({

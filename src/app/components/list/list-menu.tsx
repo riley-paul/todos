@@ -82,13 +82,13 @@ const ListMenu: React.FC<Props> = ({ list }) => {
   };
 
   const handleCopyLink = () => {
-    const link = getListUrl(list.id);
+    const link = getListUrl(list);
     copyToClipboard(link);
     toast.success("Link copied to clipboard", { description: link });
   };
 
   const handleOpenInNewTab = () => {
-    const link = getListUrl(list.id);
+    const link = getListUrl(list);
     window.open(link, "_blank");
   };
 

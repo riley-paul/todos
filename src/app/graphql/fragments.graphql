@@ -46,6 +46,7 @@ fragment Todo on TodoObjectType {
   author {
     ...User
   }
+  listId
   list {
     id
     name

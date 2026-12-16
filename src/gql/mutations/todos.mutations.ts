@@ -21,7 +21,7 @@ const DueDateInput = builder.inputType("DueDateInput", {
 const CreateTodoInput = builder.inputType("CreateTodoInput", {
   fields: (t) => ({
     text: t.string(),
-    listId: t.id(),
+    listId: t.string(),
     dueDate: t.field({ type: DueDateInput, required: false }),
   }),
 });
@@ -30,7 +30,7 @@ const UpdateTodoInput = builder.inputType("UpdateTodoInput", {
   fields: (t) => ({
     text: t.string({ required: false }),
     isCompleted: t.boolean({ required: false }),
-    listId: t.id({ required: false }),
+    listId: t.string({ required: false }),
     dueDate: t.field({ type: DueDateInput, required: false }),
   }),
 });

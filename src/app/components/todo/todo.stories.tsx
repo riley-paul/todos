@@ -106,6 +106,7 @@ const makeTodo = (
   isCompleted: false,
   isAuthor: true,
   author: currentUser,
+  listId: lists[0].id,
   list: toTodoList(lists[0]),
   dueDate: null,
   ...overrides,
