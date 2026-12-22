@@ -54,4 +54,6 @@ fragment Todo on TodoObjectType {
   dueDate {
     ...TodoDueDate
   }
+  priority
+  createdAt
 }

@@ -109,6 +109,8 @@ const makeTodo = (
   listId: lists[0].id,
   list: toTodoList(lists[0]),
   dueDate: null,
+  priority: 0,
+  createdAt: "2026-01-01T00:00:00.000Z",
   ...overrides,
 });
 

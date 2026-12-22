@@ -37,7 +37,10 @@ export default function useTodoMutations() {
 
   const me = useCurrentUser();
   const createTodoMutation = useMutation(CreateTodoDocument, {
-    optimisticResponse: ({ input: { text, listId, dueDate } }, { IGNORE }) => {
+    optimisticResponse: (
+      { input: { text, listId, dueDate, priority } },
+      { IGNORE },
+    ) => {
       const existingList = readListFromCache(client.cache, listId);
       if (!existingList) return IGNORE;
 
@@ -57,6 +60,8 @@ export default function useTodoMutations() {
               listId,
               list: existingList,
               dueDate: toOptimisticDueDate(dueDate),
+              priority: priority ?? 0,
+              createdAt: new Date().toISOString(),
             },
             ...existingList.todos,
           ],

@@ -73,6 +73,7 @@ export const Todo = sqliteTable(
     listId,
     text: text().notNull(),
     isCompleted: integer({ mode: "boolean" }).default(false).notNull(),
+    priority: integer().default(0).notNull(),
     ...timeStamps,
   },
   (table) => [

@@ -6,6 +6,7 @@ import {
   DeleteIcon,
   Edit2Icon,
   EllipsisIcon,
+  FlagIcon,
   Link2Icon,
 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
@@ -24,6 +25,7 @@ import { toast } from "sonner";
 import { todoDueDateMenuItems } from "../todo-due-date-selector";
 import { useCopyToClipboard } from "usehooks-ts";
 import { getTodoUrl } from "@/lib/constants";
+import { todoPriorityMenuItems } from "../todo-priority-selector";
 
 const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const todoId = todo.id;
@@ -128,6 +130,28 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
                 toast.success("Due date updated");
               } else {
                 toast.success("Due date removed");
+              }
+            },
+          });
+        },
+      }),
+    },
+    {
+      type: "parent",
+      key: "priority",
+      text: "Priority",
+      icon: <FlagIcon className="size-4 opacity-70" />,
+      menuItems: todoPriorityMenuItems({
+        priority: todo.priority,
+        setPriority: (priority) => {
+          updateTodo({
+            variables: { todoId, input: { priority } },
+            onCompleted: () => {
+              setOpen(false);
+              if (priority) {
+                toast.success("Priority updated");
+              } else {
+                toast.success("Priority removed");
               }
             },
           });
