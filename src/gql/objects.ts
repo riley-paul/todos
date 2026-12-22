@@ -35,6 +35,7 @@ builder.drizzleObject("Todo", {
       resolve: (parent, _args, ctx) => parent.userId === ctx.userId,
     }),
     dueDate: t.relation("dueDate", { nullable: true }),
+    priority: t.exposeInt("priority"),
     author: t.relation("author"),
     list: t.relation("list"),
   }),
@@ -54,6 +55,7 @@ builder.drizzleObject("List", {
           list: { listUsers: { userId: ctx.userId, isPending: false } },
         },
         orderBy: {
+          priority: "desc",
           createdAt: "desc",
         },
       }),

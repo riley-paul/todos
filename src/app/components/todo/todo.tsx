@@ -30,6 +30,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "astro/zod";
 import useMergeRefs from "@/app/hooks/use-merge-refs";
 import { toast } from "sonner";
+import { PRIORITY_DISPLAY_INFO } from "@/app/lib/priority-display-info";
 
 const TodoForm: React.FC<{
   todo: TodoFragment;
@@ -169,6 +170,18 @@ const TodoListBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   );
 };
 
+const TodoPriorityIndicator: React.FC<{ priority: number }> = ({
+  priority,
+}) => {
+  const displayInfo = PRIORITY_DISPLAY_INFO[priority];
+  if (!displayInfo) return null;
+  return (
+    <VerticalSpacingContainer>
+      <displayInfo.icon className={cn("size-5", displayInfo.className)} />
+    </VerticalSpacingContainer>
+  );
+};
+
 const TodoDueDateBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   if (!todo.dueDate) return null;
   const zonedDate = getZonedDueDate(todo.dueDate);
@@ -240,6 +253,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ) : (
         <div className="text-2 flex grow items-start gap-2 leading-relaxed">
           <TodoCheckbox todo={todo} />
+          <TodoPriorityIndicator priority={todo.priority} />
           <div className="grid grow gap-1">
             <div
               onClick={() => setEditingTodoId(todo.id)}

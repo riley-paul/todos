@@ -23,6 +23,7 @@ const CreateTodoInput = builder.inputType("CreateTodoInput", {
     text: t.string(),
     listId: t.string(),
     dueDate: t.field({ type: DueDateInput, required: false }),
+    priority: t.int({ required: false }),
   }),
 });
 
@@ -32,6 +33,7 @@ const UpdateTodoInput = builder.inputType("UpdateTodoInput", {
     isCompleted: t.boolean({ required: false }),
     listId: t.string({ required: false }),
     dueDate: t.field({ type: DueDateInput, required: false }),
+    priority: t.int({ required: false }),
   }),
 });
 
@@ -53,6 +55,7 @@ builder.mutationFields((t) => ({
           .values({
             text: input.text,
             listId: input.listId,
+            priority: input.priority ?? 0,
             userId: ctx.userId,
           })
           .returning();
@@ -100,6 +103,7 @@ builder.mutationFields((t) => ({
         text: input.text ?? undefined,
         isCompleted: input.isCompleted ?? undefined,
         listId: input.listId ?? undefined,
+        priority: input.priority ?? undefined,
       };
       const hasTodoUpdates = Object.values(todoUpdates).some(
         (value) => value !== undefined,
