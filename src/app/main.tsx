@@ -21,10 +21,11 @@ import {
   windowFocusSource,
 } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
+import { typePolicies } from "./graphql/type-policies";
 
 const apolloClient = new ApolloClient({
   link: new HttpLink({ uri: "/graphql", useGETForQueries: true }),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({ typePolicies }),
   refetchEventManager: new RefetchEventManager({
     sources: {
       online: onlineSource,

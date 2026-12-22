@@ -36,6 +36,9 @@ builder.drizzleObject("Todo", {
     }),
     dueDate: t.relation("dueDate", { nullable: true }),
     priority: t.exposeInt("priority"),
+    createdAt: t.string({
+      resolve: (todo) => todo.createdAt.toISOString(),
+    }),
     author: t.relation("author"),
     list: t.relation("list"),
   }),
@@ -49,6 +52,8 @@ builder.drizzleObject("List", {
     todoCount: t.relatedCount("todos", {
       where: eq(tables.Todo.isCompleted, false),
     }),
+    // Keep in sync with the ListObjectType.todos read policy in
+    // src/app/graphql/type-policies.ts, which re-sorts todos in the client cache.
     todos: t.relation("todos", {
       query: (_args, ctx) => ({
         where: {

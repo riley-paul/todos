@@ -55,4 +55,5 @@ fragment Todo on TodoObjectType {
     ...TodoDueDate
   }
   priority
+  createdAt
 }
