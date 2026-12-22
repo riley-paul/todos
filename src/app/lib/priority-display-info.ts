@@ -1,5 +1,5 @@
 import type { ThemeProps } from "@radix-ui/themes";
-import { ExclamationMarkIcon, type LucideIcon } from "lucide-react";
+import { FlagIcon, type LucideIcon } from "lucide-react";
 
 type PriorityDisplayInfo = {
   text: string;
@@ -13,18 +13,18 @@ export const PRIORITY_DISPLAY_INFO: Record<number, PriorityDisplayInfo> = {
     text: "Low",
     color: "grass",
     className: "text-grass-9",
-    icon: ExclamationMarkIcon,
+    icon: FlagIcon,
   },
   2: {
     text: "Medium",
     color: "amber",
     className: "text-amber-9",
-    icon: ExclamationMarkIcon,
+    icon: FlagIcon,
   },
   3: {
     text: "High",
     color: "ruby",
     className: "text-ruby-9",
-    icon: ExclamationMarkIcon,
+    icon: FlagIcon,
   },
 };

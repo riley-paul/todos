@@ -6,7 +6,7 @@ import {
   DeleteIcon,
   Edit2Icon,
   EllipsisIcon,
-  ExclamationMarkIcon,
+  FlagIcon,
   Link2Icon,
 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
@@ -140,7 +140,7 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       type: "parent",
       key: "priority",
       text: "Priority",
-      icon: <ExclamationMarkIcon className="size-4 opacity-70" />,
+      icon: <FlagIcon className="size-4 opacity-70" />,
       menuItems: todoPriorityMenuItems({
         priority: todo.priority,
         setPriority: (priority) => {
