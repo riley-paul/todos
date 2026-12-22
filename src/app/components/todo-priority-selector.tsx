@@ -16,7 +16,7 @@ export const todoPriorityMenuItems = ({
     ([priorityValue, { text, className, icon: Icon }]): MenuItem => ({
       key: `priority-${priorityValue}`,
       type: "item",
-      icon: <Icon className={cn("size-4 opacity-70", className)} />,
+      icon: <Icon className={cn("size-4", className)} />,
       text,
       onClick: () => setPriority(parseInt(priorityValue)),
     }),

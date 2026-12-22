@@ -120,11 +120,15 @@ const TodoCheckbox: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const {
     updateTodoMutation: [updateTodo],
   } = useTodoMutations();
+
+  const priorityDisplayInfo = PRIORITY_DISPLAY_INFO[todo.priority];
+
   return (
     <VerticalSpacingContainer>
       <Checkbox
         size="3"
         variant="soft"
+        color={priorityDisplayInfo?.color}
         checked={todo.isCompleted}
         onCheckedChange={(value) => {
           const isCompleted = Boolean(value);
@@ -167,18 +171,6 @@ const TodoListBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
         {todo.list.name}
       </Link>
     </Text>
-  );
-};
-
-const TodoPriorityIndicator: React.FC<{ priority: number }> = ({
-  priority,
-}) => {
-  const displayInfo = PRIORITY_DISPLAY_INFO[priority];
-  if (!displayInfo) return null;
-  return (
-    <VerticalSpacingContainer>
-      <displayInfo.icon className={cn("size-5", displayInfo.className)} />
-    </VerticalSpacingContainer>
   );
 };
 
@@ -253,7 +245,6 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ) : (
         <div className="text-2 flex grow items-start gap-2 leading-relaxed">
           <TodoCheckbox todo={todo} />
-          <TodoPriorityIndicator priority={todo.priority} />
           <div className="grid grow gap-1">
             <div
               onClick={() => setEditingTodoId(todo.id)}
