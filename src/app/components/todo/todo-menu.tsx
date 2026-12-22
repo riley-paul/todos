@@ -146,6 +146,7 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
         setPriority: (priority) => {
           updateTodo({
             variables: { todoId, input: { priority } },
+            optimisticResponse: { updateTodo: { ...todo, priority } },
             onCompleted: () => {
               setOpen(false);
               if (priority) {
