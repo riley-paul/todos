@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, type RefObject } from "react";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 import UserBubble from "@/app/components/ui/user/user-bubble";
-import { Checkbox, IconButton, Text, TextArea } from "@radix-ui/themes";
+import {
+  Checkbox,
+  IconButton,
+  Text,
+  TextArea,
+  Tooltip,
+} from "@radix-ui/themes";
 import { cn } from "@/app/lib/utils";
 import { focusInputAtEnd, resizeTextArea } from "@/app/lib/utils";
 import TextWithLinks from "../ui/text-with-links";
@@ -120,15 +126,11 @@ const TodoCheckbox: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const {
     updateTodoMutation: [updateTodo],
   } = useTodoMutations();
-
-  const priorityDisplayInfo = PRIORITY_DISPLAY_INFO[todo.priority];
-
   return (
     <VerticalSpacingContainer>
       <Checkbox
         size="3"
         variant="soft"
-        color={priorityDisplayInfo?.color}
         checked={todo.isCompleted}
         onCheckedChange={(value) => {
           const isCompleted = Boolean(value);
@@ -190,6 +192,21 @@ const TodoDueDateBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   );
 };
 
+const TodoPriority: React.FC<{ priority: number }> = ({ priority }) => {
+  const priorityDisplayInfo = PRIORITY_DISPLAY_INFO[priority];
+  if (!priorityDisplayInfo) return null;
+
+  return (
+    <VerticalSpacingContainer>
+      <Tooltip content={priorityDisplayInfo.text + " priority"} side="top">
+        <priorityDisplayInfo.icon
+          className={cn("size-4", priorityDisplayInfo.className)}
+        />
+      </Tooltip>
+    </VerticalSpacingContainer>
+  );
+};
+
 const TodoAuthorBubble: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
   const user = useUser();
 
@@ -245,6 +262,7 @@ const Todo: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       ) : (
         <div className="text-2 flex grow items-start gap-2 leading-relaxed">
           <TodoCheckbox todo={todo} />
+          <TodoPriority priority={todo.priority} />
           <div className="grid grow gap-1">
             <div
               onClick={() => setEditingTodoId(todo.id)}
