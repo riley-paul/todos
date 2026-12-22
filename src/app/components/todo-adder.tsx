@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { z } from "astro/zod";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ClockIcon, PlusIcon } from "lucide-react";
+import { CalendarIcon, PlusIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { type ListFullFragment } from "@/app/gql.gen";
 import useTodoMutations from "../hooks/mutations/use-todo-mutations";
@@ -136,7 +136,7 @@ const TodoAdder: React.FC<{ list: ListFullFragment }> = ({ list }) => {
                 className="flex items-center gap-1"
               >
                 <button>
-                  <ClockIcon className="size-3" />
+                  <CalendarIcon className="size-3" />
                   {field.value
                     ? formatDueDate(getZonedDueDate(field.value))
                     : "Add due date"}

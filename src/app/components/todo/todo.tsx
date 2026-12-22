@@ -14,7 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { useAtom } from "jotai";
 import { editingTodoIdAtom } from "./todos.store";
-import { ClockIcon, ListIcon, SaveIcon } from "lucide-react";
+import { CalendarIcon, ListIcon, SaveIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { type TodoFragment } from "@/app/gql.gen";
 import { useUser } from "@/app/providers/user-provider";
@@ -179,7 +179,7 @@ const TodoDueDateBadge: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       size="1"
       className="flex shrink-0 items-center gap-1"
     >
-      <ClockIcon className="size-3" />
+      <CalendarIcon className="size-3" />
       {formatDueDate(zonedDate)}
     </Text>
   );

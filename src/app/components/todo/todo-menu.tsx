@@ -1,7 +1,7 @@
 import { IconButton } from "@radix-ui/themes";
 import React, { useState } from "react";
 import {
-  ClockIcon,
+  CalendarIcon,
   CornerDownRightIcon,
   DeleteIcon,
   Edit2Icon,
@@ -116,7 +116,7 @@ const TodoMenu: React.FC<{ todo: TodoFragment }> = ({ todo }) => {
       type: "parent",
       key: "due-date",
       text: "Due date",
-      icon: <ClockIcon className="size-4 opacity-70" />,
+      icon: <CalendarIcon className="size-4 opacity-70" />,
       menuItems: todoDueDateMenuItems({
         dueDate: todo.dueDate,
         setDueDate: (dueDate) => {
